@@ -1,0 +1,92 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { RecursosIsland } from "@/views/page-islands"
+import { featuredProjects } from "@/lib/data/featured-projects"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+const KNOWN_LANGUAGES = ["TypeScript", "JavaScript", "Go", "Python", "Java", "Shell", "Kotlin"]
+
+const metadata = buildPageMetadata({
+  title: "Herramientas y repositorios",
+  description:
+    "Librerías, CLIs y servidores MCP que mantengo en npm, más todos mis repositorios públicos de GitHub y GitLab, en vivo.",
+  path: "/recursos",
+  ogImage: "/recursos/opengraph-image.png",
+  ogImageAlt: "Recursos y casos de impacto — Junior Carrillo",
+  keywords: [
+    "herramientas de código abierto",
+    "repositorios github carrilloapps",
+    "proyectos gitlab carrilloapps",
+    "sistemas financieros open source",
+    "código abierto typescript go",
+    "Junior Carrillo",
+  ],
+})
+
+const resourcesJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Recursos Gratuitos & Código Abierto",
+  description:
+    "Colección de proyectos de software gratuitos y de código abierto especializados en sistemas financieros y medios de pago",
+  url: `${siteUrl}/recursos`,
+  author: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    url: siteUrl,
+    jobTitle: "Senior Software Engineer",
+    worksFor: { "@type": "Organization", name: "Wenia Ltd" },
+    sameAs: [
+      "https://github.com/carrilloapps",
+      "https://gitlab.com/carrilloapps",
+      "https://linkedin.com/in/carrilloapps",
+    ],
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "carrillo.app",
+    url: siteUrl,
+    logo: { "@type": "ImageObject", url: `${siteUrl}/logo.webp` },
+  },
+  mainEntity: {
+    "@type": "ItemList",
+    name: "Proyectos de código abierto destacados",
+    description:
+      "Repositorios y proyectos open-source destacados: cifrado, fintech y herramientas para desarrolladores.",
+    numberOfItems: featuredProjects.length,
+    itemListElement: featuredProjects.map((project, index) => {
+      const repoUrl = `https://${project.platform}.com/${project.repository}`
+      return {
+        "@type": "SoftwareSourceCode",
+        position: index + 1,
+        name: project.name,
+        description: project.customDescription || project.description,
+        url: repoUrl,
+        codeRepository: repoUrl,
+        programmingLanguage:
+          project.tags.find((tag) => KNOWN_LANGUAGES.includes(tag)) || "TypeScript",
+        keywords: project.tags.join(", "),
+        author: { "@type": "Person", name: "Junior Carrillo", url: siteUrl },
+      }
+    }),
+  },
+  isPartOf: { "@type": "WebSite", name: "Junior Carrillo | Senior Software Engineer", url: siteUrl },
+  inLanguage: "es-CO",
+  dateModified: new Date("2026-05-16").toISOString(),
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[resourcesJsonLd]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Recursos", url: `${siteUrl}/recursos` },
+  ]}
+>
+  <RecursosIsland client:load />
+</BaseLayout>

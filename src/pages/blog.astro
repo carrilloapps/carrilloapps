@@ -1,0 +1,86 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { BlogIsland } from "@/views/page-islands"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+import { getSubstackPosts, SUBSTACK_FEED_MAX } from "@/lib/substack-service"
+
+export const prerender = false
+
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=0, s-maxage=1800, stale-while-revalidate=86400",
+)
+
+const siteUrl = getSiteUrl()
+const SUBSTACK_URL = "https://blog.carrillo.app/"
+const posts = await getSubstackPosts(SUBSTACK_FEED_MAX)
+
+const metadata = buildPageMetadata({
+  title: "Blog",
+  description:
+    "Incidentes reales de sistemas de pago, decisiones de arquitectura y liderazgo técnico. El índice completo de lo que publico en Substack.",
+  path: "/blog",
+  ogImage: "/blog/opengraph-image.png",
+  ogImageAlt: "Blog — Qué se rompió y cómo se arregló | Junior Carrillo",
+  keywords: [
+    "blog arquitectura de software",
+    "artículos sistemas de pago",
+    "blog ingeniería de software",
+    "liderazgo técnico blog",
+    "Junior Carrillo Substack",
+    "ingeniería fintech LATAM",
+  ],
+})
+
+const author = {
+  "@type": "Person",
+  name: "Junior Carrillo",
+  url: siteUrl,
+  sameAs: [SUBSTACK_URL, "https://substack.com/@carrilloapps"],
+}
+
+const blogJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${siteUrl}/blog`,
+  name: "Blog de Junior Carrillo",
+  description:
+    "Incidentes reales de sistemas de pago, decisiones de arquitectura y liderazgo técnico.",
+  url: `${siteUrl}/blog`,
+  inLanguage: "es-CO",
+  author,
+  isPartOf: { "@type": "WebSite", url: siteUrl },
+  about: {
+    "@type": "Blog",
+    "@id": SUBSTACK_URL,
+    name: "Junior Carrillo",
+    url: SUBSTACK_URL,
+    inLanguage: "es-CO",
+    author,
+    publisher: author,
+  },
+  mainEntity: {
+    "@type": "ItemList",
+    itemListOrder: "https://schema.org/ItemListOrderDescending",
+    numberOfItems: posts.length,
+    itemListElement: posts.map((post, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: post.title,
+      url: post.url,
+    })),
+  },
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[blogJsonLd]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Blog", url: `${siteUrl}/blog` },
+  ]}
+>
+  <BlogIsland client:load posts={posts} />
+</BaseLayout>

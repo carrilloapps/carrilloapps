@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { SiteHeader } from "@/components/layout/site-header"
@@ -194,7 +193,7 @@ export function LegalDocument({
                   <ul>
                     {RELATED.filter((doc) => doc.href !== path).map((doc) => (
                       <li key={doc.href} className="border-b border-rule">
-                        <Link
+                        <a
                           href={doc.href}
                           className="group flex items-center justify-between gap-3 py-2 font-sans text-[13px] text-paper-dim transition-colors hover:text-paper"
                         >
@@ -203,7 +202,7 @@ export function LegalDocument({
                             className="h-3.5 w-3.5 text-paper-faint transition-colors group-hover:text-stamp-text"
                             aria-hidden="true"
                           />
-                        </Link>
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -227,12 +226,12 @@ function Block({ block }: { block: LegalBlock }) {
         {block.link ? (
           <>
             {" "}
-            <Link
+            <a
               href={block.link.href}
               className="text-paper underline decoration-rule-strong underline-offset-4 transition-colors hover:text-stamp-text hover:decoration-stamp"
             >
               {block.link.label}
-            </Link>
+            </a>
             {block.link.tail ?? ""}
           </>
         ) : null}

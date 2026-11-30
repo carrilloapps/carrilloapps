@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { memo } from "react"
 
 import { BrandWordmark } from "@/components/brand/brand-mark"
@@ -57,7 +56,7 @@ export const Logo = memo(function Logo({
 }: LogoProps) {
   return (
     <div className={className}>
-      <Link
+      <a
         href={href}
         /*
           The wordmark is 26–28px tall, so its tappable box fell short of the
@@ -73,7 +72,7 @@ export const Logo = memo(function Logo({
           showMark={showMark}
           markOnly={markOnly}
         />
-      </Link>
+      </a>
     </div>
   )
 })

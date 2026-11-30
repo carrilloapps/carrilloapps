@@ -1,8 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { ArrowUpRight, CalendarDays, ChevronDown, Menu, X } from "lucide-react"
 
 import { Logo } from "@/components/brand/logo"
@@ -136,8 +134,16 @@ const NAV: NavEntry[] = [
  * return), and a current-section mark that follows the route rather than being
  * set by hand.
  */
-export function SiteHeader() {
-  const pathname = usePathname()
+export function SiteHeader({ currentPath }: { currentPath?: string } = {}) {
+  const [pathname, setPathname] = useState(
+    () => currentPath ?? (typeof window !== "undefined" ? window.location.pathname : "/"),
+  )
+
+  useEffect(() => {
+    if (!currentPath && typeof window !== "undefined") {
+      setPathname(window.location.pathname)
+    }
+  }, [currentPath])
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
   const [openPanel, setOpenPanel] = useState<string | null>(null)
@@ -271,7 +277,7 @@ export function SiteHeader() {
                           />
                         </button>
                       ) : (
-                        <Link
+                        <a
                           href={entry.href}
                           aria-current={current ? "page" : undefined}
                           onClick={() => trackNavigation(entry.label, entry.href, "header")}
@@ -279,7 +285,7 @@ export function SiteHeader() {
                         >
                           <CurrentMark on={current} />
                           {entry.label}
-                        </Link>
+                        </a>
                       )}
                     </li>
                   )
@@ -381,14 +387,14 @@ export function SiteHeader() {
                   <p className="mt-2 font-sans text-[13px] leading-relaxed text-paper-faint">
                     {entry.aside.body}
                   </p>
-                  <Link
+                  <a
                     href={entry.aside.href}
                     onClick={() => setOpenPanel(null)}
                     className="cta-quiet mt-3"
                   >
                     {entry.aside.cta}
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                  </a>
                 </aside>
               ) : null}
             </div>
@@ -418,7 +424,7 @@ function DrawerChild({ item, onClose }: { item: NavChild; onClose: () => void })
   const external = item.href.startsWith("http")
   return (
     <li>
-      <Link
+      <a
         href={item.href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
@@ -426,7 +432,7 @@ function DrawerChild({ item, onClose }: { item: NavChild; onClose: () => void })
         className="flex min-h-[46px] items-center font-sans text-base text-paper-dim transition-colors active:text-paper"
       >
         {item.label}
-      </Link>
+      </a>
     </li>
   )
 }
@@ -444,7 +450,7 @@ function PanelHead({ children }: { children: React.ReactNode }) {
 function PanelLink({ item, onNavigate }: { item: NavChild; onNavigate: () => void }) {
   const external = item.href.startsWith("http")
   return (
-    <Link
+    <a
       href={item.href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
@@ -460,7 +466,7 @@ function PanelLink({ item, onNavigate }: { item: NavChild; onNavigate: () => voi
       <span className="max-w-[38ch] font-sans text-[13px] leading-snug text-paper-faint">
         {item.description}
       </span>
-    </Link>
+    </a>
   )
 }
 
@@ -608,7 +614,7 @@ function MobileDrawer({
               return (
                 <li key={entry.href} className="border-b border-rule">
                   <div className="flex items-stretch">
-                    <Link
+                    <a
                       href={entry.href}
                       aria-current={current ? "page" : undefined}
                       onClick={onClose}
@@ -622,7 +628,7 @@ function MobileDrawer({
                       >
                         {entry.label}
                       </span>
-                    </Link>
+                    </a>
 
                     {hasChildren ? (
                       <button
@@ -683,10 +689,10 @@ function MobileDrawer({
               Agendar una asesoría
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
             </CalPopupButton>
-            <Link href="/contacto" onClick={onClose} className="cta-quiet">
+            <a href="/contacto" onClick={onClose} className="cta-quiet">
               Escribirme
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </a>
           </div>
 
           <div className="mt-3 border-t border-rule pt-1">

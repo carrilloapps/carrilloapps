@@ -40,7 +40,7 @@ const webPageSchema = {
   },
   primaryImageOfPage: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/opengraph-image`,
+    url: `${SITE_URL}/opengraph-image.png`,
     width: 1200,
     height: 630,
   },

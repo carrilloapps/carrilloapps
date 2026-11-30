@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { Github, Linkedin, Mail, Substack, XMark } from "@/components/icons/social-icons"
 import { trackSocialClick } from "@/lib/analytics"
 
@@ -74,7 +73,7 @@ export function SocialRow({ variant = "inline", className = "" }: SocialRowProps
       >
         {LINKS.map(({ href, label, icon: Icon }) => (
           <li key={label}>
-            <Link
+            <a
               href={href}
               target={href.startsWith("http") ? "_blank" : undefined}
               rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
@@ -87,7 +86,7 @@ export function SocialRow({ variant = "inline", className = "" }: SocialRowProps
                   The 48px box stays for touch. */}
               <Icon className="h-5 w-5" aria-hidden="true" />
               <span className="sr-only">{label}</span>
-            </Link>
+            </a>
           </li>
         ))}
       </ul>
@@ -101,7 +100,7 @@ export function SocialRow({ variant = "inline", className = "" }: SocialRowProps
     >
       {LINKS.map(({ href, label, icon: Icon }) => (
         <li key={label}>
-          <Link
+          <a
             href={href}
             target={href.startsWith("http") ? "_blank" : undefined}
             rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
@@ -118,7 +117,7 @@ export function SocialRow({ variant = "inline", className = "" }: SocialRowProps
               to a screen reader at every width.
             */}
             <span className="hidden lg:inline">{label}</span>
-          </Link>
+          </a>
         </li>
       ))}
     </ul>

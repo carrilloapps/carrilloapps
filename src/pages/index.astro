@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { HomeIsland } from "@/views/page-islands"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const metadata = buildPageMetadata({
+  title: "Junior Carrillo | Senior Software Engineer en fintech",
+  absoluteTitle: true,
+  description:
+    "Senior Software Engineer en pagos de alta transaccionalidad en LATAM. Hoy en Wenia (Grupo Cibest); antes Tech Leader en Yummy (YC S21).",
+  path: "/",
+  ogType: "profile",
+  ogImage: "/opengraph-image.png",
+  ogImageAlt: "carrillo.app — Junior Carrillo, Senior Software Engineer en pagos e infraestructura financiera",
+  keywords: [
+    "senior software engineer colombia",
+    "senior software engineer medellín",
+    "arquitectura de pagos latam",
+    "consultor sistemas de pago",
+    "arquitecto microservicios",
+    "open banking developer",
+    "desarrollo stablecoin colombia",
+    "liderazgo técnico medellín",
+    "Junior Carrillo",
+  ],
+})
+---
+
+<BaseLayout metadata={metadata}>
+  <HomeIsland client:load />
+</BaseLayout>

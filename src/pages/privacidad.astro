@@ -1,0 +1,36 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { PrivacidadIsland } from "@/views/page-islands"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+
+const metadata = buildPageMetadata({
+  title: "Política de Privacidad",
+  description:
+    "Qué datos recoge carrillo.app, qué proveedores los procesan, qué implica suscribirse al blog en Substack y cómo ejerces tus derechos.",
+  path: "/privacidad",
+  keywords: [
+    "política de privacidad",
+    "protección de datos",
+    "Junior Carrillo privacidad",
+    "uso de cookies",
+    "información personal",
+    "GDPR",
+  ],
+  robots: { index: false, follow: true },
+})
+---
+
+<BaseLayout
+  metadata={metadata}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Política de Privacidad", url: `${siteUrl}/privacidad` },
+  ]}
+>
+  <PrivacidadIsland client:load />
+</BaseLayout>

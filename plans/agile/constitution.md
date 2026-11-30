@@ -8,7 +8,7 @@ MUST articles are gates: a design that violates one needs an amendment or a
 recorded, justified exception in its `design.md` _Constitution check_. SHOULD
 articles are strong defaults; deviations are justified in the same table.
 
-Version: 2.0.0
+Version: 3.0.0
 
 **Status of the articles below.** Articles 1–5 and 9–11 are **Confirmed** — they
 are the articles that governed this repository as `.specify/memory/constitution.md`
@@ -145,16 +145,21 @@ so it is written where the other articles live.
 
 _Status: Confirmed._
 
-- **Next.js App Router + Turbopack.** Webpack-only options (for example
-  `experimental.cssChunking`) hard-fail the build.
-- **Tailwind CSS v4, CSS-first.** Configuration lives in `src/app/globals.css`.
-  Reintroducing `tailwind.config.*` is a regression.
-- **React Server / Client split.** Pages are `"use client"`, so metadata and
-  JSON-LD live in `layout.tsx`.
-- **No backend database.** Data comes from `src/lib/data/*.ts` or from route
-  handlers that proxy GitHub/GitLab/Substack. A feature that needs persistent
-  storage needs an architecture decision first, not an ad-hoc client.
-- **Never call third-party APIs from a client component.** Route handlers own
+- **Astro + Cloudflare Workers (`@astrojs/cloudflare`).** Static prerendering by
+  default (`output: "static"`) with selective SSR (`export const prerender = false`)
+  for `/blog`, `/rss.xml`, and `/api/*`. Build-time OG images prerender in Node
+  via `satori` + `@resvg/resvg-js`.
+- **Tailwind CSS v4, CSS-first.** Configuration lives in `src/styles/globals.css`
+  and compiles through `@tailwindcss/vite`. Reintroducing `tailwind.config.*` is
+  a regression.
+- **Astro pages + React islands (`@astrojs/react`).** Metadata, canonical URLs,
+  and JSON-LD live in `src/layouts/BaseLayout.astro` and `src/pages/*.astro`;
+  interactive UI lives in React islands mounted with `AppShell`.
+- **No backend database.** Data comes from `src/lib/data/*.ts` or from Astro
+  server endpoints that proxy GitHub/GitLab/Substack/npm using Cloudflare Edge
+  Cache (`caches.default`). A feature that needs persistent storage needs an
+  architecture decision first, not an ad-hoc client.
+- **Never call third-party APIs from a client component.** Server endpoints own
   every upstream call, its cache window, and its error shape.
 - **No Tailwind palette colours.** Ledger tokens only — [DESIGN.md](../../DESIGN.md).
 
@@ -190,11 +195,12 @@ Full rules in `AGENTS.md` §4; the standing assessment is in
 
 ## Amendments
 
-| Version | Date       | Change                                                                                                                | Rationale                                                                                           | Decided by    |
-| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------- |
-| 1.0.0   | 2026-08-15 | Initial five principles                                                                                               | Make the non-negotiables explicit so spec and implementation can be checked against them            | José Carrillo |
-| 1.1.0   | 2026-10-14 | Article 2 no longer names `PageHero`/`PageHeroSplit`                                                                  | Both components had zero importers while the article called every page a defect; the code won       | José Carrillo |
-| 2.0.0   | 2026-10-14 | Moved here from `.specify/memory/`; renumbered as articles; added 6–8 as **Proposed**; added `npm audit` to Article 4 | Spec-kit removed in favour of `agentic-agile`, whose layout puts the constitution in `plans/agile/` | José Carrillo |
+| Version | Date       | Change                                                                                                                    | Rationale                                                                                              | Decided by    |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| 1.0.0   | 2026-08-15 | Initial five principles                                                                                                   | Make the non-negotiables explicit so spec and implementation can be checked against them               | José Carrillo |
+| 1.1.0   | 2026-10-14 | Article 2 no longer names `PageHero`/`PageHeroSplit`                                                                      | Both components had zero importers while the article called every page a defect; the code won          | José Carrillo |
+| 2.0.0   | 2026-10-14 | Moved here from `.specify/memory/`; renumbered as articles; added 6–8 as **Proposed**; added `npm audit` to Article 4     | Spec-kit removed in favour of `agentic-agile`, whose layout puts the constitution in `plans/agile/`    | José Carrillo |
+| 3.0.0   | 2026-11-29 | Reversed Article 9 from Next.js App Router + Vercel to Astro + Cloudflare Workers (`@astrojs/cloudflare`) + React islands | Full platform migration to Astro running end-to-end on Cloudflare Workers Static Assets and Edge Cache | José Carrillo |
 
 Versioning: MAJOR when a MUST article is removed or reversed · MINOR when an
 article is added or a SHOULD becomes MUST · PATCH for wording. Every amendment

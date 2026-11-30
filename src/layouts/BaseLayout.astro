@@ -1,0 +1,223 @@
+---
+import "@fontsource-variable/archivo"
+import "@fontsource/jetbrains-mono/400.css"
+import "@fontsource/jetbrains-mono/500.css"
+import "@fontsource/jetbrains-mono/600.css"
+import "@/styles/globals.css"
+
+import { getSiteUrl } from "@/lib/env"
+import { DEFAULT_LOCALE, SITE_NAME, SITE_TWITTER, type ResolvedPageMetadata } from "@/lib/seo"
+
+interface BreadcrumbItem {
+  name: string
+  url: string
+}
+
+interface Props {
+  metadata: ResolvedPageMetadata
+  jsonLd?: Record<string, unknown>[]
+  breadcrumbs?: BreadcrumbItem[]
+}
+
+const { metadata, jsonLd = [], breadcrumbs = [] } = Astro.props
+const siteUrl = getSiteUrl()
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Junior Carrillo | Senior Software Engineer",
+  alternateName: "Junior Carrillo",
+  url: siteUrl,
+  inLanguage: "es-CO",
+  author: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    url: siteUrl,
+  },
+  publisher: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    url: siteUrl,
+  },
+}
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Junior Carrillo",
+  url: siteUrl,
+  logo: `${siteUrl}/logo.webp`,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Cra. 42b #107e-46, Santo Domingo Savio I",
+    addressLocality: "Medellín",
+    addressRegion: "Antioquia",
+    postalCode: "050034",
+    addressCountry: "CO",
+  },
+  sameAs: [
+    "https://github.com/carrilloapps",
+    "https://linkedin.com/in/carrilloapps",
+    "https://twitter.com/carrilloapps",
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+57-300-332-8389",
+    contactType: "customer service",
+    email: "m@carrillo.app",
+    availableLanguage: ["English", "Spanish"],
+  },
+}
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Junior Carrillo",
+  givenName: "José",
+  familyName: "Carrillo",
+  jobTitle: "Senior Software Engineer",
+  url: siteUrl,
+  image: `${siteUrl}/profile.jpg`,
+  sameAs: [
+    "https://github.com/carrilloapps",
+    "https://linkedin.com/in/carrilloapps",
+    "https://twitter.com/carrilloapps",
+  ],
+  worksFor: {
+    "@type": "Organization",
+    name: "Wenia Ltd",
+    url: "https://www.wenia.com",
+    parentOrganization: { "@type": "Organization", name: "Grupo Cibest" },
+  },
+  alumniOf: [
+    { "@type": "Organization", name: "Yummy Inc. (YC S21)", url: "https://yummysuperapp.com" },
+    { "@type": "Organization", name: "Wompi", url: "https://wompi.co" },
+    { "@type": "Organization", name: "Falabella", url: "https://www.falabella.com" },
+    { "@type": "Organization", name: "Cencosud S.A.", url: "https://www.cencosud.com" },
+    { "@type": "Organization", name: "Sky Airline", url: "https://www.skyairline.com" },
+    { "@type": "Organization", name: "Acid Labs", url: "https://acidlabs.com" },
+  ],
+  knowsAbout: [
+    "Software Development",
+    "Payment Infrastructure",
+    "Technical Leadership",
+    "Financial Systems",
+    "Backoffice Solutions",
+    "Architecture Design",
+    "Payment Systems",
+    "Microservices",
+    "Open Banking",
+  ],
+}
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbs.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      }
+    : null
+
+const allSchemas = [
+  websiteSchema,
+  organizationSchema,
+  personSchema,
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...jsonLd,
+]
+---
+
+<!doctype html>
+<html lang="es-CO" class="dark" data-scroll-behavior="smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    {metadata.keywords.length > 0 && (
+      <meta name="keywords" content={metadata.keywords.join(", ")} />
+    )}
+    <meta name="author" content={SITE_NAME} />
+    <meta name="creator" content={SITE_NAME} />
+    <meta name="publisher" content={SITE_NAME} />
+    <meta name="category" content="Technology" />
+    <meta name="robots" content={metadata.robotsContent} />
+    <meta name="googlebot" content={metadata.googleBotContent} />
+    <meta name="format-detection" content="email=yes, address=yes, telephone=yes" />
+
+    {Object.entries(metadata.other).map(([name, content]) => (
+      <meta name={name} content={content} />
+    ))}
+
+    <link rel="canonical" href={metadata.canonicalUrl} />
+    <link rel="alternate" hreflang="es-CO" href={metadata.canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={metadata.canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — RSS`} href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title={`${SITE_NAME} — LLMs.txt`} href="/llms.txt" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={metadata.ogType} />
+    <meta property="og:locale" content={DEFAULT_LOCALE} />
+    <meta property="og:url" content={metadata.canonicalUrl} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={metadata.ogTitle} />
+    <meta property="og:description" content={metadata.ogDescription} />
+    <meta property="og:image" content={metadata.ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={metadata.ogImageAlt} />
+    {metadata.ogType === "profile" && (
+      <>
+        <meta property="profile:first_name" content="José" />
+        <meta property="profile:last_name" content="Carrillo" />
+        <meta property="profile:username" content="carrilloapps" />
+      </>
+    )}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={SITE_TWITTER} />
+    <meta name="twitter:creator" content={SITE_TWITTER} />
+    <meta name="twitter:title" content={metadata.ogTitle} />
+    <meta name="twitter:description" content={metadata.ogDescription} />
+    <meta name="twitter:image" content={metadata.ogImageUrl} />
+    <meta name="twitter:image:alt" content={metadata.ogImageAlt} />
+
+    <!-- Icons & PWA -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- DNS prefetch for deferred third-party origins -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+    <link rel="dns-prefetch" href="https://www.clarity.ms" />
+    <link rel="dns-prefetch" href="https://blog.carrillo.app" />
+    <link rel="dns-prefetch" href="https://api.github.com" />
+
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="carrillo.app" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="carrillo.app" />
+    <meta name="msapplication-TileColor" content="#0b0c0e" />
+
+    {allSchemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="font-sans">
+    <slot />
+  </body>
+</html>

@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import Link from "next/link"
 import { ArrowUpRight, Check, Copy } from "lucide-react"
 
 import { AnimatedSection } from "@/components/content/animated-section"
@@ -103,8 +102,7 @@ export function HomeHero() {
           <div className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:items-start">
             <p className="font-sans text-xl leading-[1.45] text-paper md:text-2xl">
               Escribo sistemas de pago de alta transaccionalidad en LATAM — hoy en Wenia, del Grupo
-              Cibest; antes Tech Leader en Yummy (YC S21). Lo que aprendo operándolos lo publico
-              como herramientas instalables y como texto.
+              Cibest; antes Tech Leader en Yummy (YC S21).
             </p>
             <SocialRow className="lg:justify-end" />
           </div>
@@ -147,7 +145,7 @@ export function HomeHero() {
             <strong className="font-medium text-paper">Vía La Web</strong>.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link
+            <a
               href="https://blog.carrillo.app/podcast"
               target="_blank"
               rel="noopener"
@@ -156,24 +154,24 @@ export function HomeHero() {
             >
               Escuchar podcast
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
+            </a>
+            <a
               href="#newsletter"
               onClick={() => trackCTAClick("Suscribirse", "primary", "home-hero")}
               className="cta-quiet"
             >
               Boletín
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </a>
             <CvDownloadButton source="home-hero" />
-            <Link
+            <a
               href="/recursos"
               onClick={() => trackCTAClick("Ver herramientas", "secondary", "home-hero")}
               className="cta-quiet"
             >
               Ver otras herramientas
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </a>
           </div>
         </div>
       </div>
