@@ -95,7 +95,7 @@
     "@typescript-eslint/eslint-plugin": "~8.74.0",
     "@typescript-eslint/parser": "~8.74.0",
     "@vitejs/plugin-react": "~6.3.0",
-    "astro-eslint-parser": "~1.4.0",
+    "astro-eslint-parser": "~3.2.0",
     "cross-env": "~10.1.0",
     "eslint": "~9.39.5",
     "eslint-plugin-astro": "~1.7.0",
