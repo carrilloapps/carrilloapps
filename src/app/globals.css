@@ -1,0 +1,868 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./animations.css";
+
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   shadcn's variable contract, answered in ledger values.
+
+   These are not a second palette. The 48 primitives in `src/components/ui/`
+   are written against `--primary`, `--card`, `--muted` and friends, so while
+   this block held shadcn's defaults every one of them painted a blue that
+   exists nowhere in the design: a `<Badge>` came out `#2563eb`, a `<Card>`
+   came out white. Pointing the contract at the ledger means a primitive
+   dropped in without a single utility class is already in the system.
+
+   Values are the HSL of the hex tokens below — the hex is the source of
+   truth, this is the same colour spelled the way Tailwind's `hsl(var(--x))`
+   wrapper needs. Light and dark resolve identically because the ledger is a
+   single world: ink is the ground, there is no paper mode.
+   --------------------------------------------------------------------------- */
+:root {
+  --background: 210 33.3% 9.4%; /* ink */
+  --foreground: 60 3.8% 84.5%; /* paper */
+  --card: 213 30.3% 12.9%; /* ink-raised */
+  --card-foreground: 60 3.8% 84.5%;
+  --popover: 216 31.6% 15.5%; /* ink-overlay */
+  --popover-foreground: 60 3.8% 84.5%;
+  --primary: 4.1 100% 62.9%; /* stamp */
+  --primary-foreground: 210 33.3% 9.4%; /* ink on stamp — 5.50:1 */
+  --secondary: 213.9 29.1% 15.5%; /* field */
+  --secondary-foreground: 60 3.8% 84.5%;
+  --muted: 213 19.6% 20%; /* rule */
+  --muted-foreground: 213.3 8.6% 58.8%; /* paper-faint — 5.91:1 on ink */
+  --accent: 186.8 69% 54.5%; /* support */
+  --accent-foreground: 210 33.3% 9.4%; /* ink on support — 9.00:1 */
+  --destructive: 4.1 100% 62.9%;
+  --destructive-foreground: 210 33.3% 9.4%;
+  --border: 213 19.6% 20%; /* rule */
+  --input: 213.9 29.1% 15.5%; /* field */
+  --ring: 5 100% 71.6%; /* stamp-text */
+
+  /* Geometry. The ledger used to be square everywhere — a deliberate stamp
+     reading that also made every surface look like a table cell. A 4/8/12/16
+     scale softens the plates without touching the hairlines: rules stay 1px
+     and straight, only the things that are objects get a corner. */
+  --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --breakpoint-2xl: 1400px;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  /* 4 / 8 / 12 / 16 / 24. One step per level of object: a chip, a control, a
+     plate, an overlay, a figure. `--radius` is the plate, so shadcn's own
+     `rounded-lg` lands on 12px and the rest derive from it. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius); /* 12px */
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-lead: hsl(var(--foreground));
+  --tw-prose-links: hsl(var(--primary));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-counters: hsl(var(--muted-foreground));
+  --tw-prose-bullets: hsl(var(--muted-foreground));
+  --tw-prose-hr: hsl(var(--border));
+  --tw-prose-quotes: hsl(var(--muted-foreground));
+  --tw-prose-quote-borders: hsl(var(--primary));
+  --tw-prose-captions: hsl(var(--muted-foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-pre-code: hsl(var(--foreground));
+  --tw-prose-pre-bg: hsl(var(--muted));
+  --tw-prose-th-borders: hsl(var(--border));
+  --tw-prose-td-borders: hsl(var(--border));
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The settlement ledger — Graphite & Signal
+   Ink ground, inverted-paper text, hairline rules, one validation-stamp red.
+   Color lives only in rules and state marks; the text field stays achromatic.
+
+   The grounds carry a measured blue cast (every ink step sits at ~213° hue,
+   29–33% saturation) rather than the near-neutral #0b0c0e they replaced. A
+   flat near-black reads as absence; a blue-black reads as a material, and it
+   is what lets a 1px hairline at 20% lightness stay visible without being
+   lifted to grey. Pantone references are the print anchors for the three
+   signal colours — the hex is what ships.
+
+   Every value here is measured against the ground it is used on; the ratios in
+   the comments are real and come from `prefers` checks, not from taste:
+     paper #d9d9d6 on ink      12.65:1
+     paper-dim                  7.91:1
+     paper-faint                5.91:1   (the floor for body copy)
+     stamp #ff4f42              5.50:1
+     support #3bc9db            9.00:1
+     settled #00b188            6.51:1
+   The one direction that fails is paper ON stamp (2.30:1) — Pantone 2035 is
+   too luminous to carry light type. A filled stamp therefore prints ink, not
+   paper, which is also how a real rubber stamp lands on a page.
+   --------------------------------------------------------------------------- */
+:root {
+  /* Grounds, in four steps. The step is the elevation: a thing one level up
+     from its parent sits one token up. Nothing skips a step. */
+  --ledger-ink: #101820; /* Pantone Black 6 C — the page */
+  --ledger-ink-raised: #17202b; /* plates, cards */
+  --ledger-ink-overlay: #1b2534; /* dialogs, popovers, menus */
+  /* Field surfaces. A focused field lifts instead of growing a ring. */
+  --ledger-field: #1c2633;
+  --ledger-field-focus: #233040;
+
+  /* Paper. Three weights, all of them above the 4.5:1 floor on every ground. */
+  --ledger-paper: #d9d9d6; /* Pantone Cool Gray 1 C */
+  --ledger-paper-dim: #a7adb5;
+  --ledger-paper-faint: #8d959f;
+
+  /* Rules. Decorative by definition — never put type in these. */
+  --ledger-rule: #29323d;
+  --ledger-rule-strong: #3b4654;
+
+  /* Signal. The stamp is the one loud colour; support and settled are states,
+     not decoration. Three signals is the ceiling — a fourth and none of them
+     signals anything. */
+  --ledger-stamp: #ff4f42; /* Pantone 2035 C */
+  --ledger-stamp-text: #ff7a6e; /* the hover/active step, 7.04:1 */
+  --ledger-stamp-dim: #8c2a22; /* a stamp that has already been used */
+  --ledger-support: #3bc9db; /* Pantone 3252 C — information, links out */
+  --ledger-support-dim: #1d6f7c;
+  --ledger-settled: #00b188; /* Pantone 2255 C — reconciled, done */
+  --ledger-settled-dim: #0a5f4c;
+
+  /* One column rhythm for every entry across the site. */
+  --ledger-gutter: 1.5rem;
+  --ledger-rule-width: 1px;
+
+  /* ── Elevation ────────────────────────────────────────────────────────
+     Depth on an ink ground cannot come from a black shadow alone — black on
+     near-black is invisible. Each step pairs a real cast shadow (the object
+     occludes light below it) with a 1px inset highlight on the top edge (the
+     object catches light from above). That pair is what reads as a physical
+     plate instead of a lighter rectangle.
+
+     None of these is a focus ring: every layer carries blur and offset, and
+     none uses the `0 0 0 Npx` spread form the system bans. Focus is an
+     outline, always. */
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(217 217 214 / 0.045);
+  --elevation-2:
+    0 2px 4px -1px rgb(0 0 0 / 0.5), 0 6px 16px -6px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(217 217 214 / 0.06);
+  --elevation-3:
+    0 4px 8px -2px rgb(0 0 0 / 0.5), 0 16px 40px -12px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(217 217 214 / 0.08);
+  --elevation-overlay:
+    0 8px 16px -4px rgb(0 0 0 / 0.55), 0 32px 72px -16px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(217 217 214 / 0.09);
+  /* The lift a stamped action gets on hover: the shadow takes the stamp's own
+     hue so the colour appears to come off the object. */
+  --elevation-stamp: 0 4px 12px -2px rgb(255 79 66 / 0.35);
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-mono-ledger), ui-monospace, monospace;
+
+  --color-ink: var(--ledger-ink);
+  --color-ink-raised: var(--ledger-ink-raised);
+  --color-ink-overlay: var(--ledger-ink-overlay);
+  --color-field: var(--ledger-field);
+  --color-field-focus: var(--ledger-field-focus);
+  --color-paper: var(--ledger-paper);
+  --color-paper-dim: var(--ledger-paper-dim);
+  --color-paper-faint: var(--ledger-paper-faint);
+  --color-rule: var(--ledger-rule);
+  --color-rule-strong: var(--ledger-rule-strong);
+  --color-stamp: var(--ledger-stamp);
+  --color-stamp-text: var(--ledger-stamp-text);
+  --color-stamp-dim: var(--ledger-stamp-dim);
+  --color-support: var(--ledger-support);
+  --color-support-dim: var(--ledger-support-dim);
+  --color-settled: var(--ledger-settled);
+  --color-settled-dim: var(--ledger-settled-dim);
+
+  /* Elevation as utilities, so a component asks for a level rather than
+     hand-rolling a box-shadow: `shadow-raised`, `shadow-plate`,
+     `shadow-floating`, `shadow-overlay`, `shadow-stamp`. */
+  --shadow-raised: var(--elevation-1);
+  --shadow-plate: var(--elevation-2);
+  --shadow-floating: var(--elevation-3);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-stamp: var(--elevation-stamp);
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* Every figure in this world is tabular: columns must align down the page
+     regardless of which digits land in them. */
+  .font-mono,
+  [class*="tabular"],
+  table {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings:
+      "tnum" 1,
+      "zero" 1;
+  }
+
+  /* Browser surfaces belong to the design system too. */
+  ::selection {
+    background-color: var(--ledger-stamp);
+    color: var(--ledger-paper);
+  }
+  html {
+    scrollbar-color: var(--ledger-rule-strong) var(--ledger-ink);
+    scrollbar-width: thin;
+    accent-color: var(--ledger-stamp);
+    caret-color: var(--ledger-stamp);
+  }
+  a {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: from-font;
+  }
+}
+
+@layer components {
+  /* Tailwind v4 dropped `cursor: pointer` from its button reset, so every
+     <button> in the app pointed a default arrow. Anything that acts on click
+     says so under the cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* ── Calls to action ──────────────────────────────────────────────────
+     Two levels, both readable as actions rather than as prose. The primary
+     carries the stamp rule under it; the secondary is a ruled plate. Neither
+     is bare text: an action that looks like a sentence does not get clicked. */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding-inline: 0.25rem;
+    border-bottom: 2px solid var(--ledger-stamp);
+    font-family: var(--font-archivo), system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ledger-paper);
+    touch-action: manipulation;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  .cta:hover,
+  .cta:focus-visible {
+    color: var(--ledger-stamp-text);
+    border-bottom-color: var(--ledger-stamp-text);
+  }
+
+  /* Disabled was missing from both CTA classes, and they are used on real
+     <button> elements — the contact form's submit sits disabled until the terms
+     are accepted and looked exactly like the enabled one, stamp rule and all.
+     The rule goes neutral, the label drops to the faint ink, and hover stops
+     answering, which is the whole signal. */
+  .cta:disabled,
+  .cta[aria-disabled="true"] {
+    color: var(--ledger-paper-faint);
+    border-bottom-color: var(--ledger-rule);
+    cursor: not-allowed;
+  }
+  .cta:disabled:hover,
+  .cta[aria-disabled="true"]:hover {
+    color: var(--ledger-paper-faint);
+    border-bottom-color: var(--ledger-rule);
+  }
+
+  /* The one loud action.
+     `.cta` is a label over a hairline — right for an action inside a page that
+     is already made of rules, wrong for the single thing the header is there to
+     sell, where it read as one more underlined word among four nav items. This
+     is the rubber stamp the whole design world is named after: a filled block
+     of ink with no radius, no gradient and no shadow. It inverts on hover — the
+     fill drops out and the outline stays — which is the same gesture as a stamp
+     lifting off paper, and it keeps the footprint identical so nothing shifts.
+
+     Reserved for one element per view. A second filled stamp on a page and
+     neither of them is the primary action any more. */
+  .cta-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1rem;
+    /* The one piece of geometry the stamp gets. A filled block with a corner
+       still reads as a stamp; it stops reading as a table cell. */
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ledger-stamp);
+    background-color: var(--ledger-stamp);
+    box-shadow: var(--elevation-1);
+    font-family: var(--font-archivo), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    /* Ink, not paper. Pantone 2035 is a 5.50:1 ground for ink and a 2.30:1
+       ground for paper — the light label this used to print was unreadable
+       the moment the seal red was swapped for the signal red. */
+    color: var(--ledger-ink);
+    touch-action: manipulation;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+  .cta-stamp:hover,
+  .cta-stamp:focus-visible {
+    background-color: transparent;
+    border-color: var(--ledger-stamp-text);
+    color: var(--ledger-stamp-text);
+    /* The stamp lifting off the paper: the halo takes the stamp's own hue. */
+    box-shadow: var(--elevation-stamp);
+    transform: translateY(-1px);
+  }
+  .cta-stamp:focus-visible {
+    outline: 1px solid var(--ledger-stamp-text);
+    outline-offset: 2px;
+  }
+  .cta-stamp:disabled,
+  .cta-stamp[aria-disabled="true"] {
+    border-color: var(--ledger-rule);
+    background-color: transparent;
+    color: var(--ledger-paper-faint);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+  /* A disabled stamp does not answer the pointer — not with colour, not with
+     height. Without this the hover rule above still lifted it. */
+  .cta-stamp:disabled:hover,
+  .cta-stamp[aria-disabled="true"]:hover {
+    border-color: var(--ledger-rule);
+    color: var(--ledger-paper-faint);
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* The secondary action. Not a box: boxing every link turned the page into
+     a field of buttons and fought a world made of rules. What marks it as
+     actionable is the register — mono, uppercase, tracked — plus a required
+     icon and a rule that draws itself under the label on hover. */
+  .cta-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding-inline: 0.125rem;
+    border-bottom: 1px solid transparent;
+    background-color: transparent;
+    font-family: var(--font-mono-ledger), ui-monospace, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ledger-paper-dim);
+    touch-action: manipulation;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  .cta-quiet:hover,
+  .cta-quiet:focus-visible {
+    color: var(--ledger-paper);
+    border-bottom-color: var(--ledger-stamp);
+  }
+  .cta-quiet:disabled,
+  .cta-quiet[aria-disabled="true"] {
+    color: var(--ledger-paper-faint);
+    cursor: not-allowed;
+  }
+  .cta-quiet:disabled:hover,
+  .cta-quiet[aria-disabled="true"]:hover {
+    color: var(--ledger-paper-faint);
+    border-bottom-color: transparent;
+  }
+  .cta-quiet:disabled:hover svg,
+  .cta-quiet[aria-disabled="true"]:hover svg {
+    transform: none;
+  }
+  /* The icon leans in the direction the action goes. */
+  .cta-quiet svg {
+    transition: transform 150ms ease;
+  }
+  .cta-quiet:hover svg {
+    transform: translate(1px, -1px);
+  }
+
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 2rem;
+  }
+
+  .prose :where(code):not(:where([class~="not-prose"] *)) {
+    background-color: var(--ledger-field);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem;
+  }
+  .prose :where(code):not(:where([class~="not-prose"] *))::before,
+  .prose :where(code):not(:where([class~="not-prose"] *))::after {
+    content: "";
+  }
+  .prose :where(pre):not(:where([class~="not-prose"] *)) {
+    border-radius: var(--radius-md);
+  }
+  .prose {
+    max-width: 100%;
+  }
+}
+
+/* One focus treatment for the whole site: an outline, never a ring.
+   Deliberately unlayered — inside @layer base, Tailwind base reset is emitted
+   after this file and wins on source order, which left every outline painted
+   in currentColor instead of the stamp. */
+html :focus-visible {
+  outline: 2px solid var(--ledger-stamp-text);
+  outline-offset: 3px;
+}
+
+/* Fields are the exception, and they answer focus with themselves.
+   An offset outline around a field reads as a second border floating off the
+   one already drawn — the "ring" this system exists to avoid. A field instead
+   lifts its surface and stamps its rule, which says "you are editing this" with
+   the two properties the field already owns. Both change together, so the
+   indicator survives a forced-colors mode that drops backgrounds. */
+html
+  :is(input:not([type="checkbox"]):not([type="radio"]), textarea, [data-field]):not(
+    [data-bare-field]
+  ):focus-visible {
+  outline: none;
+  border-color: var(--ledger-stamp);
+  background-color: var(--ledger-field-focus);
+}
+
+/* `data-bare-field` marks an input that is not the field — it sits inside one.
+   The phone number lives in a group that paints the focus for it, and the
+   country filter lives in an open popup that is already the focus indicator.
+   Without this they lit their own surface inside another lit surface, which is
+   the lighter rectangle that made both look pasted on. */
+[data-bare-field] {
+  border-width: 0;
+  background-color: transparent;
+}
+[data-bare-field]:focus-visible {
+  outline: none;
+  background-color: transparent;
+}
+
+/* The wrapper of a composed field (the phone control) carries the same states,
+   because there the border lives on the wrapper and not on the input. */
+[data-field-group]:focus-within {
+  border-color: var(--ledger-stamp);
+  background-color: var(--ledger-field-focus);
+}
+[data-field-group] :is(input, button):focus-visible {
+  outline: none;
+}
+
+/* Paired with `data-scroll-behavior="smooth"` on <html> in layout.tsx, which is
+   what tells Next to skip the animation on a route transition's jump to top.
+   Anchor jumps within a page still glide — except for readers who asked not to
+   be moved: smooth scrolling is the exact motion `prefers-reduced-motion`
+   exists to stop, and it is a vestibular trigger, not a decoration. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Only the gutter belongs here. The heading sizes that used to live in this
+   block were unlayered, so they outranked every Tailwind utility: the hero's
+   clamp() collapsed to 30px on phones while 11px mono column labels — which
+   are h2 elements — inflated to 24px and became the loudest type on screen.
+   Type scale is set per component. */
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 1rem;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--ledger-ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--ledger-rule);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ledger-rule-strong);
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRTL {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeLTR {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes gridMove {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(50px, 50px);
+  }
+}
+
+/* Aurora backdrop — tres blobs con desfases distintos para que el mesh no
+   se repita visiblemente. Cada uno tiene su propio periodo y curva. */
+@keyframes auroraBlobA {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 60px) scale(1.1);
+  }
+  66% {
+    transform: translate(60px, 20px) scale(0.95);
+  }
+}
+
+@keyframes auroraBlobB {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(50px, -40px) scale(0.9);
+  }
+  66% {
+    transform: translate(-30px, 40px) scale(1.1);
+  }
+}
+
+@keyframes auroraBlobC {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-35%, -65%) scale(1.2);
+  }
+}
+
+/* Service globe — pulso del anillo de luz alrededor de la singularidad.
+   Sutil oscilación de opacidad para evocar la radiación del horizonte. */
+@keyframes globePulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.aurora-blob-a {
+  animation: auroraBlobA 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-b {
+  animation: auroraBlobB 27s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-blob-c {
+  animation: auroraBlobC 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob-a,
+  .aurora-blob-b,
+  .aurora-blob-c {
+    animation: none;
+  }
+}
+
+/**
+ * Surface card — the canonical plate.
+ *
+ * A plate is an object sitting on the ledger, and it is the one place the
+ * design admits depth. Four things carry that, and all four move together:
+ *
+ *   1. Ground   — `--ledger-ink-raised`, exactly one elevation step above the
+ *                 page. Not a gradient and not translucent: a plate is opaque
+ *                 stock, and glass over a ruled ground made the rules read as
+ *                 dirt under the card.
+ *   2. Rule     — a 1px `--ledger-rule` hairline, the same hairline the rest
+ *                 of the world is drawn with, so the plate belongs to it.
+ *   3. Corner   — `--radius-lg` (12px). This is the change that stopped the
+ *                 page reading as a spreadsheet: the hairlines stayed
+ *                 straight, the objects got a corner.
+ *   4. Shadow   — `--elevation-2`: a cast shadow plus a 1px inset highlight
+ *                 along the top edge. The highlight is what makes it a plate
+ *                 instead of a lighter rectangle, because a black shadow on
+ *                 an ink ground is nearly invisible on its own.
+ *
+ * Hover (directly, via `:focus-within`, or through a parent `.group`): the
+ * rule strengthens, the shadow promotes one step, and the plate rises 1px.
+ * Nothing changes hue — colour on this site means state, and "the pointer is
+ * here" is not a state.
+ *
+ * `::after` keeps the top-edge hairline inset from the corners so it stops
+ * before the radius starts and never crosses the curve.
+ */
+.surface-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  background-color: var(--ledger-ink-raised);
+  border: 1px solid var(--ledger-rule);
+  box-shadow: var(--elevation-2);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.surface-card:hover,
+.surface-card:focus-within,
+.group:hover .surface-card,
+.group:focus-within .surface-card {
+  border-color: var(--ledger-rule-strong);
+  box-shadow: var(--elevation-3);
+  transform: translateY(-2px);
+}
+
+.surface-card::before {
+  content: none;
+}
+
+.surface-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background-color: var(--ledger-rule-strong);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subordinate surface — chips and rows that sit INSIDE a plate. One step up
+   from the plate (`--ledger-field`, not another `ink-raised`, or it
+   disappeared into its own parent), the smaller corner, and the flattest
+   elevation. It never lifts: two things rising under one pointer is one thing
+   too many. */
+.surface-card-subtle {
+  position: relative;
+  border-radius: var(--radius-md);
+  background-color: var(--ledger-field);
+  border: 1px solid var(--ledger-rule);
+  box-shadow: var(--elevation-1);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.surface-card-subtle:hover,
+.surface-card-subtle:focus-within {
+  border-color: var(--ledger-rule-strong);
+  background-color: var(--ledger-field-focus);
+}
+
+/* An overlay is the top of the stack: dialogs, popovers, menus, the command
+   palette. One ground above a plate, the largest corner, and the deepest
+   shadow, because it has to separate from content that may itself be plated. */
+.surface-overlay {
+  border-radius: var(--radius-xl);
+  background-color: var(--ledger-ink-overlay);
+  border: 1px solid var(--ledger-rule-strong);
+  box-shadow: var(--elevation-overlay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-card,
+  .surface-card::before,
+  .surface-card-subtle {
+    transition: none;
+  }
+  /* The lift is the part a vestibular reader feels. The rule and the shadow
+     still answer the pointer; the movement does not. */
+  .surface-card:hover,
+  .surface-card:focus-within,
+  .group:hover .surface-card,
+  .group:focus-within .surface-card {
+    transform: none;
+  }
+  .cta-stamp:hover,
+  .cta-stamp:focus-visible {
+    transform: none;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .will-change-opacity {
+    will-change: opacity;
+  }
+  .will-change-transform {
+    will-change: transform;
+  }
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+  .contain-layout {
+    contain: layout;
+  }
+  .contain-paint {
+    contain: paint;
+  }
+  .contain-strict {
+    contain: strict;
+  }
+}
+
+/* This used to paint a two-layer box-shadow ring on `:focus` for links,
+   buttons and fields. Two things were wrong with it: a hand-written box-shadow
+   is still a ring — the banned device, just not spelled with a Tailwind
+   utility — and `:focus` fires on mouse clicks, so every click left a ring
+   behind. Focus is the themed outline from the base layer; fields only widen
+   the offset so the outline clears their own 1px rule. */
+/* @tailwindcss/forms paints its own blue focus border and shadow on fields.
+   The ledger focuses with the stamp outline like everything else. */
+input:focus,
+select:focus,
+textarea:focus,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--ledger-rule-strong);
+  box-shadow: none;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--ledger-stamp-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .space-y-24 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 4rem;
+  }
+  .space-y-12 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 2rem;
+  }
+  .py-12 {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .py-24 {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
