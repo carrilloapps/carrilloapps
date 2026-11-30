@@ -30,6 +30,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!headers.has("Content-Security-Policy")) {
     headers.set("Content-Security-Policy", CSP_HEADER)
   }
+  if (!headers.has("Strict-Transport-Security")) {
+    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
+  }
   if (!headers.has("X-Frame-Options")) {
     headers.set("X-Frame-Options", "DENY")
   }
