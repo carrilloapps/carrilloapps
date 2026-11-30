@@ -17,7 +17,7 @@ export const GET: APIRoute = () => {
     lang: "es-CO",
     categories: ["business", "technology", "finance", "education", "payments"],
     icons: [
-      { src: "/icons/1024.png", sizes: "any", type: "image/png", purpose: "any" },
+      { src: "/icons/1024.png", sizes: "1024x1024", type: "image/png", purpose: "any" },
       { src: "/icons/192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },

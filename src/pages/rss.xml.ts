@@ -14,6 +14,13 @@ function esc(value: string): string {
     .replace(/"/g, "&quot;")
 }
 
+function inferImageMimeType(url: string): string {
+  const cleanUrl = url.split("?")[0]?.toLowerCase() ?? ""
+  if (cleanUrl.endsWith(".png")) return "image/png"
+  if (cleanUrl.endsWith(".webp")) return "image/webp"
+  return "image/jpeg"
+}
+
 export const GET: APIRoute = async ({ request }) => {
   return withEdgeCache(request, 1800, async () => {
     const site = getSiteUrl()
@@ -26,7 +33,11 @@ export const GET: APIRoute = async ({ request }) => {
       <link>${esc(post.url)}</link>
       <guid isPermaLink="true">${esc(post.url)}</guid>
       <pubDate>${new Date(post.pubDate).toUTCString()}</pubDate>${
-        post.thumbnail ? `\n      <enclosure url="${esc(post.thumbnail)}" type="image/jpeg" />` : ""
+        post.excerpt ? `\n      <description>${esc(post.excerpt)}</description>` : ""
+      }${
+        post.thumbnail
+          ? `\n      <enclosure url="${esc(post.thumbnail)}" length="0" type="${inferImageMimeType(post.thumbnail)}" />`
+          : ""
       }
     </item>`,
       )

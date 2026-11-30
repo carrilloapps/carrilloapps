@@ -78,7 +78,7 @@ ${ossList}
 ## Machine-Readable Endpoints
 
 - [Full LLM Dossier (llms-full.txt)](${site}/llms-full.txt): Extended reference with full service scopes, case studies, and FAQs.
-- [XML Sitemap](${site}/sitemap.xml): Canonical URL index with hreflang metadata.
+- [XML Sitemap](${site}/sitemap.xml): Canonical Sitemaps 0.9 URL index of all public pages.
 - [Robots Policy](${site}/robots.txt): Crawler directives (AI crawlers explicitly permitted).
 
 ## Citation Guidelines
