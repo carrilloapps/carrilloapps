@@ -1,0 +1,82 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { ServicesIsland } from "@/views/page-islands"
+import { SERVICES, SERVICES_FAQ } from "@/lib/data/services"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+
+const metadata = buildPageMetadata({
+  title: "Arquitectura de pagos y liderazgo técnico",
+  description:
+    "Consultoría y auditoría de arquitectura de pagos: microservicios, conciliación, observabilidad y cumplimiento desde el diseño.",
+  path: "/servicios",
+  ogImage: "/servicios/opengraph-image.png",
+  ogImageAlt: "Servicios — Liderazgo técnico y arquitectura de pagos",
+  keywords: [
+    "consultoría arquitectura de pagos",
+    "auditoría sistemas financieros",
+    "senior software engineer fintech",
+    "liderazgo técnico fintech",
+    "conciliación alto volumen",
+    "microservicios pagos",
+    "compliance PCI DSS",
+    "consultor fintech latam",
+    "Junior Carrillo",
+  ],
+})
+
+const catalogueJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${siteUrl}/servicios#catalogue`,
+  name: "Servicios — Junior Carrillo",
+  description: "Consultoría, auditoría y liderazgo técnico para plataformas financieras en LATAM.",
+  url: `${siteUrl}/servicios`,
+  inLanguage: "es-CO",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: SERVICES.length,
+    itemListElement: SERVICES.map((service, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: service.title,
+      description: service.summary,
+      url: `${siteUrl}/servicios/${service.slug}`,
+    })),
+  },
+  provider: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    url: siteUrl,
+    jobTitle: "Senior Software Engineer",
+  },
+  isPartOf: { "@type": "WebSite", name: "carrillo.app", url: siteUrl },
+}
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${siteUrl}/servicios#faq`,
+  inLanguage: "es-CO",
+  mainEntity: SERVICES_FAQ.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[catalogueJsonLd, faqJsonLd]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Servicios", url: `${siteUrl}/servicios` },
+  ]}
+>
+  <ServicesIsland client:load />
+</BaseLayout>

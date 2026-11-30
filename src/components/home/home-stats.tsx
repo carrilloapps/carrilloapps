@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { trackCTAClick } from "@/lib/analytics"
@@ -111,14 +110,14 @@ export function HomeStats({
           <p className="max-w-[52ch] font-sans text-base text-paper-dim">
             Cada cifra salió de un rol concreto, con un equipo y un sistema en producción detrás.
           </p>
-          <Link
+          <a
             href="/sobre-mi"
             onClick={() => trackCTAClick("Ver trayectoria", "secondary", "home-stats")}
             className="cta"
           >
             Roles donde dejé huella
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
     </section>

@@ -1,0 +1,113 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { ContactoIsland } from "@/views/page-islands"
+import { contactFaq } from "@/lib/data/contact-faq"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+
+const metadata = buildPageMetadata({
+  title: "Conversemos sobre tu proyecto",
+  description:
+    "Cuéntame qué construyes y dónde se atasca: pagos, conciliación o liderazgo técnico. Respondo en menos de 24 horas hábiles.",
+  path: "/contacto",
+  ogImage: "/contacto/opengraph-image.png",
+  ogImageAlt: "Contacto — Junior Carrillo",
+  keywords: [
+    "contacto Junior Carrillo",
+    "consultoría fintech contacto",
+    "senior software engineer disponible",
+    "tech lead disponible",
+    "consultor arquitectura de pagos",
+    "contacto desarrollador medellín",
+  ],
+  other: {
+    "contact:country-name": "Colombia",
+    "contact:region": "Antioquia",
+    "contact:locality": "Medellín",
+  },
+})
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: "Contacto Profesional - Junior Carrillo",
+  description:
+    "Página de contacto profesional para consultoría tecnológica y servicios de desarrollo de software",
+  url: `${siteUrl}/contacto`,
+  mainEntity: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    jobTitle: "Senior Software Engineer",
+    worksFor: { "@type": "Organization", name: "Wenia Ltd" },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "Professional Inquiries",
+        availableLanguage: ["es", "en"],
+        areaServed: "Global",
+        hoursAvailable: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          opens: "09:00",
+          closes: "18:00",
+          timeZone: "America/Bogota",
+        },
+      },
+    ],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Medellín",
+      addressRegion: "Antioquia",
+      addressCountry: "CO",
+    },
+    sameAs: [
+      "https://github.com/carrilloapps",
+      "https://linkedin.com/in/carrilloapps",
+      "https://x.com/carrilloapps",
+    ],
+    knowsAbout: [
+      "Software Development",
+      "Payment Infrastructure",
+      "Technical Leadership",
+      "Financial Systems",
+      "Fintech Solutions",
+      "Software Architecture",
+      "Cloud Infrastructure",
+      "Microservices",
+      "Full Stack Development",
+    ],
+  },
+  isPartOf: { "@type": "WebSite", name: "Junior Carrillo | Senior Software Engineer", url: siteUrl },
+  inLanguage: "es-CO",
+  dateModified: new Date("2026-05-16").toISOString(),
+}
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${siteUrl}/contacto#faq`,
+  name: "Preguntas frecuentes — Contacto | Junior Carrillo",
+  url: `${siteUrl}/contacto`,
+  inLanguage: "es-CO",
+  mainEntity: contactFaq.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[contactJsonLd, faqJsonLd]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Contacto", url: `${siteUrl}/contacto` },
+  ]}
+>
+  <ContactoIsland client:load />
+</BaseLayout>

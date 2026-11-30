@@ -25,6 +25,6 @@ export default defineConfig({
     globals: true,
     setupFiles: [fileURLToPath(new URL("./vitest.setup.ts", import.meta.url))],
     include: ["tests/unit/**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "tests/e2e/**"],
+    exclude: ["node_modules", ".astro", "dist", "tests/e2e/**"],
   },
 })

@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "carrilloapp",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "carrillo.app",
+      "custom_domain": true,
+    },
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "html_handling": "drop-trailing-slash",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "PUBLIC_SITE_URL": "https://carrillo.app",
+    "PUBLIC_DISQUS_SHORTNAME": "juniorcarrillo",
+    "PUBLIC_WHATSAPP_PHONE": "573003328389",
+  },
+}

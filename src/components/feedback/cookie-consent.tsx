@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { motion, AnimatePresence } from "@/lib/motion"
-import Link from "next/link"
 
 import {
   CONSENT_REOPEN_EVENT,
@@ -103,19 +102,19 @@ export function CookieConsent() {
               >
                 Uso cookies para medir el tráfico del sitio. Nada se carga hasta que decidas.
                 Consulta la{" "}
-                <Link
+                <a
                   href="/cookies"
                   className="text-paper underline decoration-rule underline-offset-4 transition-colors hover:text-stamp-text"
                 >
                   política de cookies
-                </Link>{" "}
+                </a>{" "}
                 y la{" "}
-                <Link
+                <a
                   href="/privacidad"
                   className="text-paper underline decoration-rule underline-offset-4 transition-colors hover:text-stamp-text"
                 >
                   privacidad
-                </Link>
+                </a>
                 .
                 {/* Reopened from the footer: say what is on file, so changing
                     a decision does not mean guessing at the current one. */}

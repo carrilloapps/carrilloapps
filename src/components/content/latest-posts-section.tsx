@@ -1,7 +1,5 @@
 "use client"
 
-import Link from "next/link"
-import Image from "next/image"
 import { ArrowUpRight, Radio } from "lucide-react"
 
 import { formatDateES } from "@/lib/utils"
@@ -37,7 +35,7 @@ export function LatestPostsSection() {
           description="Apuntes recientes sobre desarrollo, arquitectura y liderazgo técnico."
           headingId="latest-posts-heading"
           trailing={
-            <Link
+            <a
               href="https://blog.carrillo.app/"
               target="_blank"
               /*
@@ -53,7 +51,7 @@ export function LatestPostsSection() {
               <Substack className="h-3.5 w-3.5" aria-hidden="true" />
               Ver en Substack
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </a>
           }
         />
 
@@ -63,7 +61,7 @@ export function LatestPostsSection() {
           <ul className="mt-10 divide-y divide-rule border-t border-rule">
             {rest.map((post) => (
               <li key={post.url} className="group">
-                <Link
+                <a
                   href={post.url}
                   target="_blank"
                   rel="noopener"
@@ -81,7 +79,7 @@ export function LatestPostsSection() {
                   <span className="hidden text-right font-mono text-[11px] whitespace-nowrap text-paper-faint uppercase md:block">
                     {post.readingTime ? `${post.readingTime} min` : "——"}
                   </span>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -95,7 +93,7 @@ export function LatestPostsSection() {
 function LeadPost({ post }: { post: LatestPost }) {
   return (
     <article className="group border-t-2 border-rule-strong pt-6">
-      <Link
+      <a
         href={post.url}
         target="_blank"
         rel="noopener"
@@ -126,17 +124,18 @@ function LeadPost({ post }: { post: LatestPost }) {
 
         {post.thumbnail ? (
           <div className="order-1 aspect-[16/10] w-full overflow-hidden border border-rule bg-ink-raised lg:order-2">
-            <Image
+            <img
               src={post.thumbnail}
               alt={post.thumbnailAlt}
               width={352}
               height={220}
               className="h-full w-full object-cover opacity-85 transition-opacity duration-300 group-hover:opacity-100"
               loading="eager"
+              decoding="async"
             />
           </div>
         ) : null}
-      </Link>
+      </a>
     </article>
   )
 }
@@ -186,7 +185,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
           Nuevo episodio cada semana sobre arquitectura de software, fintech y sistemas críticos.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link
+          <a
             href="https://blog.carrillo.app/podcast"
             target="_blank"
             rel="noopener"
@@ -195,7 +194,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
           >
             Escuchar podcast
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
+          </a>
           <a
             href="https://api.carrillo.app/podcast.xml"
             target="_blank"
@@ -215,7 +214,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
         >
           Últimas publicaciones
         </h3>
-        <Link
+        <a
           href="https://blog.carrillo.app/"
           target="_blank"
           rel="noopener"
@@ -223,7 +222,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
         >
           <Substack className="h-3 w-3" aria-hidden="true" />
           Substack
-        </Link>
+        </a>
       </div>
 
       {isLoading ? (
@@ -239,7 +238,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
         <ul className="divide-y divide-rule">
           {rows.map((post) => (
             <li key={post.url} className="group">
-              <Link href={post.url} target="_blank" rel="noopener" className="block py-4">
+              <a href={post.url} target="_blank" rel="noopener" className="block py-4">
                 <div className="flex items-baseline gap-3 font-mono text-[10px] tracking-[0.1em] text-paper-faint uppercase">
                   <time dateTime={post.pubDate} className="whitespace-nowrap">
                     {formatDateES(post.pubDate)}
@@ -259,7 +258,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
                 <p className="mt-1.5 font-sans text-base leading-snug text-paper-dim transition-colors group-hover:text-paper">
                   {post.title}
                 </p>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
@@ -270,7 +269,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
       {/* The rail ends where the archive begins. Without this the column just
           stops after four entries, with no way to reach the rest. */}
       <div className="border-t border-rule-strong pt-4">
-        <Link
+        <a
           href="https://blog.carrillo.app/archive"
           target="_blank"
           rel="noopener"
@@ -279,7 +278,7 @@ export function LatestPostsAside({ limit = 4 }: { limit?: number }) {
         >
           Ver más artículos
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        </a>
       </div>
     </aside>
   )

@@ -1,0 +1,18 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { NotFoundIsland } from "@/views/page-islands"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const metadata = buildPageMetadata({
+  title: "Página no encontrada",
+  description: "La ruta que buscas no existe en carrillo.app. Aquí está todo lo que sí hay.",
+  path: "/404",
+  robots: { index: false, follow: true },
+})
+---
+
+<BaseLayout metadata={metadata}>
+  <NotFoundIsland client:load />
+</BaseLayout>

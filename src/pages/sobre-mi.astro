@@ -1,0 +1,127 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { SobreMiIsland } from "@/views/page-islands"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+
+const metadata = buildPageMetadata({
+  title: "Diez años en dinero que se mueve",
+  description:
+    "Senior Software Engineer en Medellín: pasarelas de pago, conciliación y core bancario. Hoy en Wenia (Grupo Cibest); antes Tech Leader en Yummy (YC S21) y Wompi.",
+  path: "/sobre-mi",
+  ogType: "profile",
+  ogImage: "/sobre-mi/opengraph-image.png",
+  ogImageAlt: "Sobre mí — Junior Carrillo, Senior Software Engineer",
+  keywords: [
+    "senior software engineer colombia",
+    "senior software engineer medellín",
+    "open banking developer",
+    "microservicios fintech",
+    "arquitecto de pagos",
+    "Junior Carrillo",
+  ],
+})
+
+const personProfileSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: `${siteUrl}/sobre-mi`,
+  name: "Sobre Junior Carrillo",
+  mainEntity: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    givenName: "José",
+    familyName: "Carrillo",
+    jobTitle: "Senior Software Engineer",
+    description:
+      "Senior Software Engineer en Wenia Ltd, del Grupo Cibest, con 10 años construyendo sistemas de pago en LATAM y experiencia dirigiendo equipos como Tech Leader.",
+    url: `${siteUrl}/sobre-mi`,
+    mainEntityOfPage: `${siteUrl}/sobre-mi`,
+    image: `${siteUrl}/profile.jpg`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Cra. 42b #107e-46, Santo Domingo Savio I",
+      addressLocality: "Medellín",
+      addressRegion: "Antioquia",
+      postalCode: "050034",
+      addressCountry: "CO",
+    },
+    knowsLanguage: ["es", "en"],
+    knowsAbout: [
+      "Software Development",
+      "Payment Systems",
+      "Stablecoins and Digital Assets",
+      "Technical Leadership",
+      "Open Banking",
+      "Financial Systems",
+      "Microservices Architecture",
+      "Backoffice Solutions",
+      "Software Mentoring",
+    ],
+    worksFor: {
+      "@type": "Organization",
+      name: "Wenia Ltd",
+      url: "https://www.wenia.com",
+      description:
+        "Compañía de criptoactivos del Grupo Cibest: exchange, la stablecoin COPW respaldada 1:1 por el peso colombiano sobre Polygon, y una tarjeta de gasto en criptoactivos.",
+      parentOrganization: { "@type": "Organization", name: "Grupo Cibest" },
+    },
+    alumniOf: [
+      { "@type": "Organization", name: "Yummy Inc. (YC S21)", url: "https://yummysuperapp.com" },
+      { "@type": "Organization", name: "Wompi", url: "https://wompi.co" },
+      { "@type": "Organization", name: "Falabella", url: "https://www.falabella.com" },
+      { "@type": "Organization", name: "Cencosud S.A.", url: "https://www.cencosud.com" },
+      { "@type": "Organization", name: "Sky Airline", url: "https://www.skyairline.com" },
+      { "@type": "Organization", name: "Acid Labs", url: "https://acidlabs.com" },
+    ],
+    hasOccupation: [
+      {
+        "@type": "Occupation",
+        name: "Senior Software Engineer",
+        description:
+          "Senior Software Engineer en Wenia Ltd, la compañía de criptoactivos del Grupo Cibest — exchange, stablecoin COPW sobre Polygon y tarjeta de gasto.",
+        occupationLocation: { "@type": "City", name: "Medellín, Colombia" },
+      },
+      {
+        "@type": "Occupation",
+        name: "Tech Leader",
+        description:
+          "Dirigí el equipo de pagos de Yummy Inc. — diseño e implementación de medios de pago y arquitectura de microservicios.",
+        occupationLocation: { "@type": "City", name: "Medellín, Colombia" },
+      },
+      {
+        "@type": "Occupation",
+        name: "Developer Lead",
+        description:
+          "En Cencosud lideré el desarrollo de módulos contables con integración SAP que mueven 2M+ transacciones semanales.",
+      },
+      {
+        "@type": "Occupation",
+        name: "Senior Software Engineer",
+        description:
+          "En Sky Airline construí microservicios mobile que soportaron 1M+ transacciones mensuales en iOS y Android.",
+      },
+    ],
+    sameAs: [
+      "https://github.com/carrilloapps",
+      "https://linkedin.com/in/carrilloapps",
+      "https://twitter.com/carrilloapps",
+    ],
+  },
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[personProfileSchema]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Sobre Mí", url: `${siteUrl}/sobre-mi` },
+  ]}
+>
+  <SobreMiIsland client:load />
+</BaseLayout>

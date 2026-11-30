@@ -96,7 +96,12 @@ interface PodcastEpisodeMeta {
 async function getPodcastMetadataMap(): Promise<Map<string, PodcastEpisodeMeta>> {
   const map = new Map<string, PodcastEpisodeMeta>()
   try {
-    const res = await fetch(PODCAST_FEED_URL, { next: { revalidate: 1800 } })
+    const res = await fetch(PODCAST_FEED_URL, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; CarrilloAppFeedReader/1.0)",
+        Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+      },
+    })
     if (!res.ok) return map
 
     const xml = await res.text()
@@ -220,7 +225,12 @@ function estimateReadingTime(html: string): number {
 export async function getSubstackPosts(limit = 4): Promise<SubstackPost[]> {
   try {
     const [res, podcastMap] = await Promise.all([
-      fetch(FEED_URL, { next: { revalidate: 1800 } }),
+      fetch(FEED_URL, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; CarrilloAppFeedReader/1.0)",
+          Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+        },
+      }),
       getPodcastMetadataMap(),
     ])
     if (!res.ok) return []

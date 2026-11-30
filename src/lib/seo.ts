@@ -1,16 +1,23 @@
-﻿import type { Metadata } from "next"
-import { getSiteUrl } from "./env"
+﻿import { getSiteUrl } from "./env"
 
-const SITE_NAME = "Junior Carrillo"
-const SITE_TWITTER = "@carrilloapps"
-const DEFAULT_LOCALE = "es_CO"
+export const SITE_NAME = "Junior Carrillo"
+export const SITE_TWITTER = "@carrilloapps"
+export const DEFAULT_LOCALE = "es_CO"
 
-type OgType = "website" | "article" | "profile" | "book"
+export type OgType = "website" | "article" | "profile" | "book"
 
-interface PageMetadataInput {
-  /** Page-specific portion of the title — the root layout's template
-   *  appends " | Junior Carrillo" automatically, so do NOT include it here. */
+export interface RobotsConfig {
+  index: boolean
+  follow: boolean
+  googleBot?: string
+}
+
+export interface PageMetadataInput {
+  /** Page-specific portion of the title — BaseLayout appends " | Junior Carrillo"
+   *  unless `absoluteTitle` is true. */
   title: string
+  /** When true, renders `title` verbatim without the site suffix. */
+  absoluteTitle?: boolean
   /** SEO description — used for meta description and og/twitter description. */
   description: string
   /** Route path (e.g. "/sobre-mi"). Used to build canonical and OG URL. */
@@ -19,93 +26,79 @@ interface PageMetadataInput {
   ogTitle?: string
   /** Optional OG-specific description (defaults to `description`). */
   ogDescription?: string
-  /** OG type. Defaults to "website". Use "article" for blog posts, "profile" for /sobre-mi. */
+  /** Optional route-specific OG image path (defaults to "/opengraph-image.png"). */
+  ogImage?: string
+  /** Optional OG image alt text (defaults to `ogTitle ?? title`). */
+  ogImageAlt?: string
+  /** OG type. Defaults to "website". Use "profile" for /sobre-mi. */
   ogType?: OgType
-  /** Optional list of keywords (kept here only because some pages still want them in code; Google ignores them). */
+  /** Optional list of keywords. */
   keywords?: string[]
   /** Override robots — useful for legal pages (cookies/privacidad/terminos) that should not be indexed. */
-  robots?: Metadata["robots"]
+  robots?: RobotsConfig
+  /** Additional custom `<meta name="..." content="...">` entries. */
+  other?: Record<string, string>
 }
 
-const DEFAULT_ROBOTS: Metadata["robots"] = {
+export interface ResolvedPageMetadata {
+  title: string
+  description: string
+  canonicalUrl: string
+  ogType: OgType
+  ogTitle: string
+  ogDescription: string
+  ogImageUrl: string
+  ogImageAlt: string
+  keywords: string[]
+  robotsContent: string
+  googleBotContent: string
+  other: Record<string, string>
+}
+
+const DEFAULT_ROBOTS: RobotsConfig = {
   index: true,
   follow: true,
-  googleBot: {
-    index: true,
-    follow: true,
-    "max-image-preview": "large",
-    "max-snippet": -1,
-    "max-video-preview": -1,
-  },
+  googleBot: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
 }
 
-/**
- * Builds a complete metadata object that:
- *   - Inherits openGraph type/siteName/locale (Next.js does NOT deep-merge
- *     these from the root layout once a child overrides openGraph).
- *   - Declares hreflang x-default + es-CO.
- *   - Always declares robots (Next 16 stops inheriting robots when a child
- *     defines any metadata fields).
- *   - Always supplies an og:image / twitter:image — points to the root
- *     /opengraph-image route by default. Routes that ship their own
- *     `opengraph-image.tsx` file will override this via Next's file-based
- *     metadata convention.
- */
 export function buildPageMetadata({
   title,
+  absoluteTitle = false,
   description,
   path,
   ogTitle,
   ogDescription,
+  ogImage = "/opengraph-image.png",
+  ogImageAlt,
   ogType = "website",
-  keywords,
+  keywords = [],
   robots,
-}: PageMetadataInput): Metadata {
+  other = {},
+}: PageMetadataInput): ResolvedPageMetadata {
   const siteUrl = getSiteUrl()
-  const pageUrl = `${siteUrl}${path}`
-  const ogImageUrl = `${siteUrl}/opengraph-image`
-  const ogImageAlt = ogTitle ?? title
+  const normalizedPath = path === "/" ? "" : path
+  const canonicalUrl = `${siteUrl}${normalizedPath}`
+  const resolvedTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`
+  const resolvedRobots = robots ?? DEFAULT_ROBOTS
+  const robotsContent = `${resolvedRobots.index ? "index" : "noindex"}, ${resolvedRobots.follow ? "follow" : "nofollow"}`
+  const googleBotContent =
+    resolvedRobots.googleBot ??
+    `${robotsContent}, max-image-preview:large${resolvedRobots.index ? ", max-snippet:-1, max-video-preview:-1" : ""}`
+
+  const ogImageUrl = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`
+
   return {
-    title,
+    title: resolvedTitle,
     description,
+    canonicalUrl,
+    ogType,
+    ogTitle: ogTitle ?? title,
+    ogDescription: ogDescription ?? description,
+    ogImageUrl,
+    ogImageAlt: ogImageAlt ?? ogTitle ?? title,
     keywords,
-    robots: robots ?? DEFAULT_ROBOTS,
-    alternates: {
-      canonical: path,
-      languages: {
-        "es-CO": path,
-        "x-default": path,
-      },
-    },
-    openGraph: {
-      type: ogType,
-      locale: DEFAULT_LOCALE,
-      url: pageUrl,
-      siteName: SITE_NAME,
-      title: ogTitle ?? title,
-      description: ogDescription ?? description,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: ogImageAlt,
-          type: "image/png",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      site: SITE_TWITTER,
-      creator: SITE_TWITTER,
-      title: ogTitle ?? title,
-      description: ogDescription ?? description,
-      images: [
-        {
-          url: ogImageUrl,
-          alt: ogImageAlt,
-        },
-      ],
-    },
+    robotsContent,
+    googleBotContent,
+    other,
   }
 }

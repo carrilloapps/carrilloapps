@@ -1,122 +1,112 @@
 /**
- * Environment variables configuration and validation
- * This file centralizes all environment variable access and provides type safety
+ * Environment variables configuration and validation.
+ * Centralizes all env access across Astro (import.meta.env), Cloudflare Workers,
+ * Node build-time prerendering, and Vitest.
  */
+
+function readEnv(primary: string, fallback?: string): string | undefined {
+  const metaEnv =
+    typeof import.meta !== "undefined" && import.meta.env
+      ? (import.meta.env as Record<string, string | boolean | undefined>)
+      : undefined
+
+  const fromMeta = metaEnv?.[primary] ?? (fallback ? metaEnv?.[fallback] : undefined)
+  if (typeof fromMeta === "string" && fromMeta.length > 0) return fromMeta
+
+  if (typeof process !== "undefined" && process.env) {
+    const fromProcess = process.env[primary] ?? (fallback ? process.env[fallback] : undefined)
+    if (typeof fromProcess === "string" && fromProcess.length > 0) return fromProcess
+  }
+
+  return undefined
+}
 
 // Public environment variables (exposed to the browser)
 export const publicEnv = {
-  SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  SITE_URL: readEnv("PUBLIC_SITE_URL", "NEXT_PUBLIC_SITE_URL") || "http://localhost:3000",
   BASE_URL:
-    process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  DISQUS_SHORTNAME: process.env.NEXT_PUBLIC_DISQUS_SHORTNAME || "juniorcarrillo",
+    readEnv("PUBLIC_BASE_URL", "NEXT_PUBLIC_BASE_URL") ||
+    readEnv("PUBLIC_SITE_URL", "NEXT_PUBLIC_SITE_URL") ||
+    "http://localhost:3000",
+  DISQUS_SHORTNAME:
+    readEnv("PUBLIC_DISQUS_SHORTNAME", "NEXT_PUBLIC_DISQUS_SHORTNAME") || "juniorcarrillo",
   // Destination number for all lead forms (WhatsApp deep links). Digits only;
-  // the whatsapp helper sanitizes any formatting. Defaults to the test number.
-  WHATSAPP_PHONE: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || "573003328389",
-  // Cloudflare Turnstile site key for the contact form. Empty disables the
-  // widget, which is the default: `src/components/turnstile.tsx` only mounts
-  // when this is set, and `/contacto` only requires a token when it is.
-  //
-  // It used to be read as `process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY` inside
-  // the component, which is the one thing AGENTS.md §1 says not to do — env
-  // access goes through this file so there is a single place to see what the
-  // app actually reads.
-  TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+  // the whatsapp helper sanitizes any formatting.
+  WHATSAPP_PHONE: readEnv("PUBLIC_WHATSAPP_PHONE", "NEXT_PUBLIC_WHATSAPP_PHONE") || "573003328389",
+  // Cloudflare Turnstile site key for the contact form. Empty disables the widget.
+  TURNSTILE_SITE_KEY: readEnv("PUBLIC_TURNSTILE_SITE_KEY", "NEXT_PUBLIC_TURNSTILE_SITE_KEY") || "",
+  GA_MEASUREMENT_ID: readEnv("PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_GA_MEASUREMENT_ID") || "",
+  CLARITY_PROJECT_ID: readEnv("PUBLIC_CLARITY_PROJECT_ID", "NEXT_PUBLIC_CLARITY_PROJECT_ID") || "",
 } as const
 
 // Private environment variables (server-side only)
 export const privateEnv = {
-  DISQUS_API_KEY: process.env.DISQUS_API_KEY,
-  DISQUS_API_SECRET: process.env.DISQUS_API_SECRET,
-  DISQUS_ACCESS_TOKEN: process.env.DISQUS_ACCESS_TOKEN,
-  // The newsletter needs no credentials and no route: signups are handed to
-  // Substack's own subscribe page, which owns the list.
+  DISQUS_API_KEY: readEnv("DISQUS_API_KEY"),
+  DISQUS_API_SECRET: readEnv("DISQUS_API_SECRET"),
+  DISQUS_ACCESS_TOKEN: readEnv("DISQUS_ACCESS_TOKEN"),
 } as const
 
-// Vercel-specific environment variables
-export const vercelEnv = {
-  IS_VERCEL: process.env.VERCEL === "1",
-  VERCEL_URL: process.env.VERCEL_URL,
-  VERCEL_ENV: process.env.VERCEL_ENV as "development" | "preview" | "production" | undefined,
-  VERCEL_REGION: process.env.VERCEL_REGION,
+// Runtime environment flags (Cloudflare Workers / Astro)
+export const runtimeEnv = {
+  IS_CLOUDFLARE: readEnv("CF_PAGES") === "1" || readEnv("CLOUDFLARE") === "1",
+  CF_PAGES_URL: readEnv("CF_PAGES_URL"),
+  CF_PAGES_BRANCH: readEnv("CF_PAGES_BRANCH"),
 } as const
 
 /**
- * Get the base URL for the application
- * Handles different environments (local, preview, production)
+ * Get the base URL for the application.
+ * Handles local dev, preview deployments, and production.
  */
 export function getBaseUrl(): string {
-  // If we have a public site URL, use it
   if (publicEnv.SITE_URL && publicEnv.SITE_URL !== "http://localhost:3000") {
-    return publicEnv.SITE_URL
+    return publicEnv.SITE_URL.replace(/\/+$/, "")
   }
 
-  // If we're on Vercel, use the Vercel URL
-  if (vercelEnv.VERCEL_URL) {
-    return `https://${vercelEnv.VERCEL_URL}`
+  if (runtimeEnv.CF_PAGES_URL) {
+    return runtimeEnv.CF_PAGES_URL.replace(/\/+$/, "")
   }
 
-  // Fallback to localhost for development
   return "http://localhost:3000"
 }
 
-/**
- * Get the environment-specific site URL
- */
 export function getSiteUrl(): string {
   return getBaseUrl()
 }
 
-/**
- * Check if we're in production environment
- */
 export function isProduction(): boolean {
-  return vercelEnv.VERCEL_ENV === "production" || process.env.NODE_ENV === "production"
+  const mode = readEnv("MODE", "NODE_ENV")
+  return mode === "production"
 }
 
-/**
- * Check if we're in development environment
- */
 export function isDevelopment(): boolean {
-  return vercelEnv.VERCEL_ENV === "development" || process.env.NODE_ENV === "development"
+  const mode = readEnv("MODE", "NODE_ENV")
+  return mode === "development"
 }
 
-/**
- * Check if we're in preview environment (Vercel preview deployments)
- */
 export function isPreview(): boolean {
-  return vercelEnv.VERCEL_ENV === "preview"
+  return Boolean(runtimeEnv.CF_PAGES_BRANCH && runtimeEnv.CF_PAGES_BRANCH !== "main")
 }
 
-/**
- * Validate required environment variables
- * Call this function at application startup to ensure all required variables are set
- */
 export function validateEnvironmentVariables(): void {
   const errors: string[] = []
 
-  // Validate required public variables
   if (!publicEnv.DISQUS_SHORTNAME) {
-    errors.push("NEXT_PUBLIC_DISQUS_SHORTNAME is required for blog comments")
+    errors.push("PUBLIC_DISQUS_SHORTNAME is required for blog comments")
   }
 
-  // Log warnings for optional variables
   if (!privateEnv.DISQUS_API_KEY && isProduction()) {
     console.warn("DISQUS_API_KEY is not set. Advanced Disqus features will be disabled.")
   }
 
-  // Throw error if any required variables are missing
   if (errors.length > 0) {
     throw new Error(`Environment validation failed:\n${errors.join("\n")}`)
   }
 }
 
-/**
- * Environment configuration object for easy access
- */
 export const env = {
   ...publicEnv,
   ...privateEnv,
-  ...vercelEnv,
+  ...runtimeEnv,
   getBaseUrl,
   getSiteUrl,
   isProduction,
@@ -125,8 +115,7 @@ export const env = {
   validateEnvironmentVariables,
 } as const
 
-// Type definitions for environment variables
 export type PublicEnv = typeof publicEnv
 export type PrivateEnv = typeof privateEnv
-export type VercelEnv = typeof vercelEnv
+export type RuntimeEnv = typeof runtimeEnv
 export type Env = typeof env

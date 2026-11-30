@@ -175,7 +175,7 @@ export const PRIVACY_POLICY: LegalDocumentProps = {
           head: ["Proveedor", "Para qué", "Qué recibe", "Dónde"],
           rows: [
             [
-              "Vercel Inc.",
+              "Cloudflare, Inc.",
               "Alojamiento y entrega del sitio",
               "Dirección IP, cabeceras de la petición y registros técnicos de acceso",
               "Estados Unidos y red global",
@@ -287,7 +287,7 @@ export const PRIVACY_POLICY: LegalDocumentProps = {
       blocks: [
         {
           type: "p",
-          text: "Tus datos salen de Colombia. Todos los proveedores enumerados arriba —Vercel, Google, Microsoft, Cal.com y Substack— están constituidos en Estados Unidos y procesan la información allí o en su red global. No hay forma de usar este sitio sin esa transferencia, y decirlo de otro modo sería inexacto.",
+          text: "Tus datos salen de Colombia. Todos los proveedores enumerados arriba —Cloudflare, Google, Microsoft, Cal.com y Substack— están constituidos en Estados Unidos y procesan la información allí o en su red global. No hay forma de usar este sitio sin esa transferencia, y decirlo de otro modo sería inexacto.",
         },
         {
           type: "p",

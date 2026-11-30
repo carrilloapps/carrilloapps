@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from "astro"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { ServiceDetailIsland } from "@/views/page-islands"
+import { SERVICES, getService } from "@/lib/data/services"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+export const getStaticPaths: GetStaticPaths = () =>
+  SERVICES.map((service) => ({ params: { slug: service.slug } }))
+
+const { slug } = Astro.params
+const service = getService(slug ?? "")
+if (!service) {
+  return Astro.redirect("/404")
+}
+
+const siteUrl = getSiteUrl()
+const url = `${siteUrl}/servicios/${service.slug}`
+
+const metadata = buildPageMetadata({
+  title: service.title,
+  description: service.metaDescription,
+  path: `/servicios/${service.slug}`,
+  keywords: service.keywords,
+  ogTitle: service.heading,
+  ogDescription: service.summary,
+  ogImage: `/servicios/${service.slug}/opengraph-image.png`,
+  ogImageAlt: `${service.title} — Junior Carrillo`,
+})
+
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": `${url}#service`,
+  name: service.title,
+  description: service.summary,
+  url,
+  serviceType: service.title,
+  inLanguage: "es-CO",
+  provider: {
+    "@type": "Person",
+    name: "Junior Carrillo",
+    url: siteUrl,
+    jobTitle: "Senior Software Engineer",
+  },
+  areaServed: { "@type": "Place", name: "LATAM" },
+  availableLanguage: ["es", "en"],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: `Alcance — ${service.title}`,
+    itemListElement: service.benefits.map((benefit, i) => ({
+      "@type": "Offer",
+      position: i + 1,
+      itemOffered: { "@type": "Service", name: benefit },
+    })),
+  },
+  keywords: [...service.keywords, ...service.practices].join(", "),
+  termsOfService: `${siteUrl}/terminos`,
+  isPartOf: { "@type": "WebSite", name: "carrillo.app", url: siteUrl },
+}
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${url}#faq`,
+  inLanguage: "es-CO",
+  mainEntity: service.faq.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+}
+---
+
+<BaseLayout
+  metadata={metadata}
+  jsonLd={[serviceJsonLd, faqJsonLd]}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Servicios", url: `${siteUrl}/servicios` },
+    { name: service.title, url },
+  ]}
+>
+  <ServiceDetailIsland client:load slug={service.slug} />
+</BaseLayout>

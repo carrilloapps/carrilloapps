@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react"
 import { SERVICES as SERVICE_CATALOGUE } from "@/lib/data/services"
 import { Github, Linkedin, Mail, Substack, XMark } from "@/components/icons/social-icons"
@@ -233,14 +232,14 @@ function LegalBand() {
         </p>
         <nav className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-label="Enlaces legales">
           {LEGAL_LINKS.map(({ label, href }) => (
-            <Link
+            <a
               key={href}
               href={href}
               onClick={() => trackNavigation(label, href, "footer")}
               className="inline-flex min-h-[44px] items-center font-mono text-[11px] tracking-[0.12em] text-paper-faint uppercase transition-colors hover:text-paper lg:min-h-0"
             >
               {label}
-            </Link>
+            </a>
           ))}
           <CookiePreferencesButton />
         </nav>
@@ -286,7 +285,7 @@ function FooterLink({
 }) {
   const external = href.startsWith("http")
   return (
-    <Link
+    <a
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
@@ -300,7 +299,7 @@ function FooterLink({
           aria-hidden="true"
         />
       ) : null}
-    </Link>
+    </a>
   )
 }
 
@@ -335,7 +334,7 @@ function SocialMarks({ className = "" }: { className?: string }) {
     <ul className={`flex flex-nowrap items-center ${className}`.trim()} aria-label="Perfiles">
       {SOCIAL_LINKS.map(({ label, href, Icon }) => (
         <li key={label}>
-          <Link
+          <a
             href={href}
             target={href.startsWith("http") ? "_blank" : undefined}
             rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
@@ -344,7 +343,7 @@ function SocialMarks({ className = "" }: { className?: string }) {
             className="inline-flex h-11 w-11 items-center justify-center text-paper-faint transition-colors hover:text-stamp-text focus:outline-none focus-visible:outline-1 focus-visible:outline-offset-[-4px] focus-visible:outline-stamp"
           >
             <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-          </Link>
+          </a>
         </li>
       ))}
     </ul>

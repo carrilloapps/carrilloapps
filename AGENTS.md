@@ -55,36 +55,39 @@ _Constitution check_.
 ## 1. What this is
 
 Personal portfolio and professional site for José (Junior) Carrillo. One
-Next.js app, no backend database, deployed on Vercel from `main`.
+Astro app with React islands, no backend database, deployed on Cloudflare Workers
+(`@astrojs/cloudflare`) from `main`.
 
-| Layer                           | Version                                   |
-| ------------------------------- | ----------------------------------------- |
-| Next.js (App Router, Turbopack) | `~16.3.1`                                 |
-| React                           | `~19.2.8`                                 |
-| TypeScript (strict)             | `~6.0.3`                                  |
-| Tailwind CSS (v4, CSS-first)    | `~4.3.3`                                  |
-| Framer Motion                   | `~13.1.0`                                 |
-| UI                              | Radix + shadcn/ui in `src/components/ui/` |
-| Tests                           | Vitest (unit) + Playwright (e2e)          |
+| Layer                                  | Version                                   |
+| -------------------------------------- | ----------------------------------------- |
+| Astro (`@astrojs/cloudflare`)          | `~7.4.13`                                 |
+| React (`@astrojs/react`)               | `~19.3.0`                                 |
+| TypeScript (strict)                    | `~6.0.3`                                  |
+| Tailwind CSS (v4, `@tailwindcss/vite`) | `~4.3.3`                                  |
+| Framer Motion                          | `~14.2.0`                                 |
+| UI                                     | Radix + shadcn/ui in `src/components/ui/` |
+| Tests                                  | Vitest (unit) + Playwright (e2e)          |
 
 Spanish route slugs: `servicios`, `sobre-mi`, `recursos`, `contacto`,
-`agendamiento`, `cookies`, `privacidad`, `terminos`. `src/app/blog/` is the one
-English slug: a server-rendered index of the Substack feed where every title
-links out. Posts also surface on the home page and in `src/app/rss.xml`; no post
-is ever rendered on this domain.
+`agendamiento`, `cookies`, `privacidad`, `terminos`. `src/pages/blog.astro` is
+the one English slug: a server-rendered index of the Substack feed where every
+title links out. Posts also surface on the home page and in
+`src/pages/rss.xml.ts`; no post is ever rendered on this domain.
 
-Data comes from three places: static arrays in `src/lib/data/`, route handlers in
-`src/app/api/` that proxy GitHub/GitLab/Substack, and nothing else. There is no
+Data comes from three places: static arrays in `src/lib/data/`, Astro server
+endpoints in `src/pages/api/` that proxy GitHub/GitLab/Substack/npm (with
+Cloudflare Edge Cache via `src/lib/cf-cache.ts`), and nothing else. There is no
 Mailchimp route and no `/api/newsletter`; the newsletter hands off to Substack.
 `src/lib/wordpress-service.ts`, `src/lib/woocommerce-service.ts` and the Medium
 `src/lib/rss-service.ts` no longer exist — do not reference them.
 
 Read env vars through `src/lib/env.ts`, never `process.env` directly.
 
-**Application code lives in `src/`** — `src/app`, `src/components`, `src/hooks`,
-`src/lib` (with `src/lib/data`), `src/types`. `public/`, `docs/`, `specs/`,
-`tests/` and every config file stay in the root, as Next requires.
-Path alias `@/*` → `src/*`, so imports read `@/components/site-header`.
+**Application code lives in `src/`** — `src/pages`, `src/layouts`, `src/views`,
+`src/styles`, `src/components`, `src/hooks`, `src/lib` (with `src/lib/data`),
+`src/types`. `public/`, `docs/`, `specs/`, `tests/`, `workers/` and every config
+file stay in the root. Path alias `@/*` → `src/*`, so imports read
+`@/components/layout/site-header`.
 
 Details: [docs/PROJECT.md](docs/PROJECT.md).
 
@@ -119,8 +122,8 @@ Full list: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and
    amended to v1.1.0 in the same change.
 3. **No visual breadcrumbs.** JSON-LD only, via `<BreadcrumbJsonLd>` in
    `layout.tsx`.
-4. **Metadata and JSON-LD live in `layout.tsx`**, never in `page.tsx` — pages
-   are `"use client"`.
+4. **Metadata and JSON-LD live in `src/layouts/BaseLayout.astro` and `src/pages/*.astro`**,
+   never inside React islands.
 5. **Never call a third-party API from a client component.** Route handlers own
    every upstream call, its cache window and its error shape.
 6. **Accessibility is a gate**: touch targets ≥ 48×48px, body copy no lighter
@@ -135,8 +138,8 @@ Full list: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and
 9. **No `scripts/` directory.** Tool config lives in the tool's own file —
    MCP servers only in `.mcp.json`, mirrored to `opencode.json` and guarded by
    `npm run mcp:check`.
-10. **Tailwind is v4, CSS-first.** No `tailwind.config.*`. Turbopack rejects
-    webpack-only Next options.
+10. **Tailwind is v4, CSS-first via `@tailwindcss/vite`.** No `tailwind.config.*`
+    and no `postcss.config.*`.
 11. **No Tailwind palette colours.** `blue-500`, `emerald-400`, `zinc-300` and
     friends are not in this design — use the ledger tokens (`paper`, `ink`,
     `rule`, `stamp`, `support`, `settled`). The single exception is the
@@ -144,13 +147,11 @@ Full list: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and
     [DESIGN.md](DESIGN.md).
 12. **Update docs in place.** A second file on an existing topic is a violation.
 13. **Commits carry no `Co-authored-by` trailer.**
-14. **One Vercel project: `carrilloapp`** — no trailing `s`, unlike this repo.
-    Link it by name (`vercel link --project carrilloapp`); `vercel link --yes`
-    creates a second project instead of linking, and a new project reports zero
-    environment variables, which reads exactly like a correct one with an empty
-    config. Check `.vercel/project.json` before believing any `vercel env`
-    output. Deploys come from pushing `main`, not from the CLI.
-    [docs/VERCEL.md](docs/VERCEL.md).
+14. **Cloudflare Workers deployment (`carrilloapp`)** — configured in root
+    `wrangler.jsonc` (`npm run deploy` runs `astro build && wrangler deploy`),
+    with security headers in `public/_headers` and redirects in
+    `public/_redirects`. The separate podcast proxy Worker stays in
+    `workers/api/` (`npm run api:deploy`).
 15. **A third-party write is not confirmed by its status code.** Substack's
     signup endpoint answers `200` to requests it silently drops; the site shipped
     "¡Gracias por suscribirte!" to people who were never subscribed. Verify

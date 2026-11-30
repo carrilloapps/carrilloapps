@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 
 import { CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent"
+import { publicEnv } from "@/lib/env"
 
 /**
  * Microsoft Clarity Analytics Component
@@ -29,7 +30,7 @@ import { CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent
  */
 export function MicrosoftClarity() {
   const [scriptsLoaded, setScriptsLoaded] = useState(false)
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID
+  const clarityId = publicEnv.CLARITY_PROJECT_ID
 
   // Function to dynamically load Microsoft Clarity
   const loadMicrosoftClarity = useCallback(() => {

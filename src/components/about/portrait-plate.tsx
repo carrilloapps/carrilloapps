@@ -1,5 +1,3 @@
-import Image from "next/image"
-
 /**
  * The portrait, as an exhibit affixed to the file.
  *
@@ -49,13 +47,13 @@ export function PortraitPlate() {
             maskImage: "linear-gradient(to bottom, #000 0 58%, transparent 96%)",
           }}
         >
-          <Image
+          <img
             src="/profile.jpg"
             alt="Junior Carrillo, Senior Software Engineer en pagos e infraestructura financiera, en Medellín"
-            fill
-            sizes="(max-width: 768px) 80vw, 26rem"
-            priority
-            className="object-cover object-top"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-top"
             style={{ filter: "saturate(0.55) contrast(1.06)" }}
           />
         </div>

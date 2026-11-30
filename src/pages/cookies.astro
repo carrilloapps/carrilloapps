@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { CookiesIsland } from "@/views/page-islands"
+import { getSiteUrl } from "@/lib/env"
+import { buildPageMetadata } from "@/lib/seo"
+
+export const prerender = true
+
+const siteUrl = getSiteUrl()
+
+const metadata = buildPageMetadata({
+  title: "Política de Cookies",
+  description:
+    "Qué cookies coloca carrillo.app y cuáles coloca el blog en Substack, con nombre y caducidad, y cómo aceptarlas o revocarlas.",
+  path: "/cookies",
+  keywords: [
+    "política de cookies",
+    "uso de cookies",
+    "Junior Carrillo cookies",
+    "cookies analíticas",
+    "cookies de terceros",
+  ],
+  robots: { index: false, follow: true },
+})
+---
+
+<BaseLayout
+  metadata={metadata}
+  breadcrumbs={[
+    { name: "Inicio", url: siteUrl },
+    { name: "Política de Cookies", url: `${siteUrl}/cookies` },
+  ]}
+>
+  <CookiesIsland client:load />
+</BaseLayout>

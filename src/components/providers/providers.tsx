@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { NuqsAdapter } from "nuqs/adapters/next/app"
+import { NuqsAdapter } from "nuqs/adapters/react"
 
 /**
  * Client-side providers shared across the whole app.

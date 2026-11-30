@@ -1,7 +1,5 @@
 "use client"
 
-import Link from "next/link"
-import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 
 import { openSourceProjects, type OpenSourceProject } from "@/lib/data/open-source"
@@ -31,12 +29,13 @@ function NpmVersionBadge({ name }: { name: string }) {
   // `unoptimized` is deliberate here only: the optimizer would cache this SVG
   // for a year and freeze the version.
   return (
-    <Image
+    <img
       src={src}
       alt={`Última versión de ${name} en npm`}
       width={56}
       height={20}
-      unoptimized
+      loading="lazy"
+      decoding="async"
       className="h-[18px] w-auto opacity-80"
     />
   )
@@ -47,7 +46,7 @@ function ProjectRow({ project }: { project: OpenSourceProject }) {
 
   return (
     <li className="group">
-      <Link
+      <a
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
@@ -89,7 +88,7 @@ function ProjectRow({ project }: { project: OpenSourceProject }) {
             )}
           </span>
         </div>
-      </Link>
+      </a>
     </li>
   )
 }
@@ -113,7 +112,7 @@ export function OpenSourceSection({ showHeading = true }: OpenSourceSectionProps
                 "Librerías y CLIs publicados en npm, más proyectos en GitHub que uso a diario y comparto con la comunidad.",
               headingId: "open-source-heading",
               trailing: (
-                <Link
+                <a
                   href="https://github.com/carrilloapps?tab=repositories"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -122,7 +121,7 @@ export function OpenSourceSection({ showHeading = true }: OpenSourceSectionProps
                 >
                   Ver todos
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                </a>
               ),
             }
           : undefined

@@ -1,19 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { ArrowUpRight, Check, Download, Eye } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ConsentCheck } from "@/components/ui/consent-check"
 import {
-  DynamicDialog as Dialog,
-  DynamicDialogContent as DialogContent,
-  DynamicDialogDescription as DialogDescription,
-  DynamicDialogHeader as DialogHeader,
-  DynamicDialogTitle as DialogTitle,
-} from "@/components/dynamic-imports"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { trackButtonClick, trackNewsletterSignup } from "@/lib/analytics"
 import { blogSubscribeUrl } from "@/lib/substack-service"
 import { Eyebrow } from "@/components/ui/eyebrow"
@@ -201,12 +200,12 @@ export function CvDownloadModal({ open, onOpenChange, cvUrl = "/cv.pdf" }: CvDow
 
             <p className="font-sans text-xs leading-relaxed text-paper-faint">
               Tus datos no se comparten con terceros. Consulta la{" "}
-              <Link
+              <a
                 href="/privacidad"
                 className="text-paper-dim underline decoration-rule underline-offset-4 transition-colors hover:text-stamp-text"
               >
                 política de privacidad
-              </Link>
+              </a>
               .
             </p>
           </form>
@@ -241,19 +240,19 @@ export function CvDownloadModal({ open, onOpenChange, cvUrl = "/cv.pdf" }: CvDow
 
             <p className="font-sans text-xs leading-relaxed text-paper-faint">
               ¿Prefieres conversarlo? Puedes{" "}
-              <Link
+              <a
                 href="/agendamiento"
                 className="text-paper-dim underline decoration-rule underline-offset-4 transition-colors hover:text-stamp-text"
               >
                 agendar una asesoría
-              </Link>{" "}
+              </a>{" "}
               o{" "}
-              <Link
+              <a
                 href="/contacto"
                 className="text-paper-dim underline decoration-rule underline-offset-4 transition-colors hover:text-stamp-text"
               >
                 escribirme
-              </Link>
+              </a>
               .
             </p>
           </div>

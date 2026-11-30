@@ -3,6 +3,7 @@ import tsParser from "@typescript-eslint/parser"
 import tsPlugin from "@typescript-eslint/eslint-plugin"
 import reactPlugin from "eslint-plugin-react"
 import reactHooksPlugin from "eslint-plugin-react-hooks"
+import astroPlugin from "eslint-plugin-astro"
 import betterTailwind from "eslint-plugin-better-tailwindcss"
 import globals from "globals"
 
@@ -10,7 +11,8 @@ export default [
   {
     ignores: [
       "node_modules/**",
-      ".next/**",
+      ".astro/**",
+      ".wrangler/**",
       "dist/**",
       "build/**",
       ".agents/**",
@@ -18,10 +20,10 @@ export default [
       ".opencode/**",
       ".docgraph/**",
       ".codegraph/**",
-      "next-env.d.ts",
     ],
   },
   js.configs.recommended,
+  ...astroPlugin.configs["flat/recommended"],
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
     languageOptions: {
@@ -52,6 +54,7 @@ export default [
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
       "react/no-unescaped-entities": "off",
+      "react/jsx-no-target-blank": ["error", { allowReferrer: true }],
       "react-hooks/set-state-in-effect": "warn",
       "@typescript-eslint/no-unused-vars": [
         "warn",
@@ -62,14 +65,11 @@ export default [
     },
   },
   {
-    // Tailwind class linting (v4). Only high-value, low-noise rules are enabled:
-    // unknown-classes is intentionally OFF so custom utilities (surface-card,
-    // glass variants) are not flagged, and class ordering is left to Prettier.
     files: ["**/*.{jsx,tsx}"],
     plugins: { "better-tailwindcss": betterTailwind },
     settings: {
       "better-tailwindcss": {
-        entryPoint: "src/app/globals.css",
+        entryPoint: "src/styles/globals.css",
       },
     },
     rules: {

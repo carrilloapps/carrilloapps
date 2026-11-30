@@ -1,7 +1,6 @@
 "use client"
 
 import type { AriaRole, ReactNode } from "react"
-import Image from "next/image"
 
 interface AnimatedSectionProps {
   children: ReactNode
@@ -53,13 +52,12 @@ export function AnimatedSection({
                       : "inset-0"
             }`}
           >
-            <Image
+            <img
               src={backgroundImage}
               alt=""
-              fill
-              className="object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
               loading="lazy"
-              sizes="(max-width: 768px) 100vw, 50vw"
+              decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-ink via-transparent to-ink opacity-80" />
           </div>
