@@ -19,6 +19,9 @@ export default defineConfig({
   }),
   integrations: [react()],
   vite: {
+    define: {
+      __BUILD_TIMESTAMP__: JSON.stringify(new Date().toISOString()),
+    },
     plugins: [tailwindcss()],
     resolve: {
       // React 19 on Cloudflare Workers requires react-dom/server.edge in SSR.

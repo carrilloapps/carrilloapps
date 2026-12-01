@@ -12,6 +12,7 @@ Disallow: /admin/
 Disallow: /private/
 
 Sitemap: ${baseUrl}/sitemap.xml
+Sitemap: https://api.carrillo.app/sitemap.xml
 # AI / LLM discovery: ${baseUrl}/llms.txt and ${baseUrl}/llms-full.txt
 `
   return new Response(body, {

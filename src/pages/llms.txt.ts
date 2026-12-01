@@ -78,7 +78,8 @@ ${ossList}
 ## Machine-Readable Endpoints
 
 - [Full LLM Dossier (llms-full.txt)](${site}/llms-full.txt): Extended reference with full service scopes, case studies, and FAQs.
-- [XML Sitemap](${site}/sitemap.xml): Canonical Sitemaps 0.9 URL index of all public pages.
+- [XML Sitemap](${site}/sitemap.xml): Dynamic Sitemaps 0.9 URL index of all public pages on ${site}.
+- [Unified Sitemap Index](https://api.carrillo.app/sitemap.xml): Cross-subdomain Sitemap Index combining ${site} and https://blog.carrillo.app.
 - [Robots Policy](${site}/robots.txt): Crawler directives (AI crawlers explicitly permitted).
 
 ## Citation Guidelines
