@@ -1,0 +1,9 @@
+title = "carrillo.app Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public IndexNow host-ownership verification identifier (public by protocol design, hosted at https://carrillo.app/<key>.txt)"
+paths = ['''workers/api/wrangler\.json''']
+regexes = ['''"INDEXNOW_KEY":\s*"[0-9a-f]{32}"''']

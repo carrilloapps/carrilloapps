@@ -161,7 +161,7 @@ describe("workers/api (api.carrillo.app)", () => {
       .mockResolvedValueOnce(new Response(freshRss, { status: 200 }))
       .mockResolvedValueOnce(new Response("", { status: 200 }))
 
-    const result = await runIndexNowSync({ INDEXNOW_KEY: "7c4a9e2b8f1d4036b5e2a9c7d81f3e04" })
+    const result = await runIndexNowSync({ INDEXNOW_KEY: "indexnow-test-key-00000000" })
     expect(result.submitted).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
