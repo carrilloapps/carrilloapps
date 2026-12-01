@@ -33,10 +33,7 @@
 /icons/*
   Cache-Control: public, max-age=31536000, immutable
 
-/brand/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/brands/*
+/assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /flags/*

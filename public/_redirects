@@ -3,5 +3,9 @@
 /index / 301
 /herramientas /recursos 301
 
+# Legacy asset paths (renamed to /assets/identity and /assets/companies)
+/brand/* /assets/identity/:splat 301
+/brands/* /assets/companies/:splat 301
+
 # Old per-post deep links land on Substack (307 so crawlers do not cache permanently)
 /blog/* https://blog.carrillo.app 307

@@ -52,7 +52,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     // Knocked out in --ledger-paper (#e8e6e1). The brand navy (#030370) reads
     // at 1.17:1 against the sheet's ground and would be invisible; every other
     // mark on this site is set in paper, so the wordmark follows.
-    logo: "/brands/wenia.png",
+    logo: "/assets/companies/wenia.png",
     outcome: "Criptoactivos con las garantías de un banco",
     description:
       "Senior Software Engineer en la compañía de criptoactivos del Grupo Cibest, la matriz de Bancolombia, Nequi y Wompi. El frente son los servicios detrás del exchange, de COPW —la stablecoin respaldada 1:1 en pesos sobre Polygon— y de la tarjeta que permite gastarla. Es infraestructura de pagos con el cumplimiento que exige una licencia bancaria y la liquidación de una cadena pública, distribuida por la banca más grande de Colombia: el mismo problema de los diez años anteriores sobre un riel nuevo.",
@@ -69,7 +69,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     since: "2024",
     role: "Tech Leader",
     company: "Yummy Inc. (YC S21)",
-    logo: "/brands/yummy.png",
+    logo: "/assets/companies/yummy.png",
     outcome: "Pagos de una super-app de LATAM a 2M tx/día",
     description:
       "Conduje un equipo de 7 desarrolladores en el diseño e implementación de herramientas de Pagos y Finanzas, escribiendo código con ellos. Medios de pago y arquitectura de microservicios que mejoraron la confiabilidad del sistema en un 40%.",
@@ -105,7 +105,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     since: "2022",
     role: "Developer Lead",
     company: "Cencosud S.A.",
-    logo: "/brands/cencosud.png",
+    logo: "/assets/companies/cencosud.png",
     outcome: "2M+ transacciones semanales conciliadas con SAP",
     description:
       "Desarrollé herramientas y módulos de contabilidad con integración en SAP que gestionan cerca de 2 millones de transacciones semanales. Optimicé consultas de bases de datos y procesos batch, recortando el tiempo de procesamiento en un 60%.",
@@ -122,7 +122,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     since: "2021",
     role: "Sr. Software Engineer",
     company: "Sky Airline",
-    logo: "/brands/sky.png",
+    logo: "/assets/companies/sky.png",
     outcome: "1M+ transacciones mensuales en mobile",
     description:
       "Construí varios microservicios — entre ellos la gestión de perfiles — y escalé hasta Tech Leader Backup. Junto a mi equipo desarrollé la nueva versión de AppSales mientras se sostenía la versión anterior con más de 1 millón de transacciones mensuales en Android e iOS.",
