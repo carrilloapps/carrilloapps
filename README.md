@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://carrillo.app"><img src="https://img.shields.io/badge/carrillo.app-10b981?style=flat&logo=google-chrome&logoColor=white" alt="Portfolio carrillo.app" /></a>
   <a href="https://blog.carrillo.app"><img src="https://img.shields.io/badge/Substack-FF6719?style=flat&logo=substack&logoColor=white" alt="Substack carrilloapps" /></a>
+  <a href="https://blog.carrillo.app/podcast"><img src="https://img.shields.io/badge/Podcast-V%C3%ADa%20La%20Web-3bc9db?style=flat&logo=rss&logoColor=white" alt="Podcast Vía La Web" /></a>
   <a href="https://linkedin.com/in/carrilloapps"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn carrilloapps" /></a>
   <a href="https://x.com/carrilloapps"><img src="https://img.shields.io/badge/X-000000?style=flat&logo=x&logoColor=white" alt="X @carrilloapps" /></a>
   <img src="https://komarev.com/ghpvc/?username=carrilloapps&label=Profile+views&color=10b981&style=flat" alt="Profile views" />
@@ -44,13 +45,13 @@ Outside of code: writing about fintech and engineering on Substack, licensed Ham
 
 ## Featured projects
 
-- [**hfo**](https://github.com/carrilloapps/hfo) — Fullscreen TUI and headless CLI for Hugging Face GGUF models on Ollama &nbsp; ![npm](https://img.shields.io/npm/v/hfo-cli?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/hfo?style=flat&color=10b981)
-- [**rux**](https://github.com/carrilloapps/rux) — Windows inspector and cleaner in your terminal: startup, uninstall leftovers, junk, drivers and WSL &nbsp; ![npm](https://img.shields.io/npm/v/%40carrilloapps%2Frux?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/rux?style=flat&color=10b981)
-- [**zefer**](https://github.com/carrilloapps/zefer) — E2E encrypted, zero-knowledge encryption tool that runs entirely in your browser &nbsp; ![Stars](https://img.shields.io/github/stars/carrilloapps/zefer?style=flat&color=10b981) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-- [**skill-rules**](https://github.com/carrilloapps/skill-rules) — Sync AI agent skills across Claude Code, Cursor and more with one command &nbsp; ![npm](https://img.shields.io/npm/v/skill-rules?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/skill-rules?style=flat&color=10b981)
-- [**bcv-exchange-rate**](https://github.com/carrilloapps/bcv-exchange-rate) — Node.js library + MCP server for official BCV, TRM and PTAX rates &nbsp; ![npm](https://img.shields.io/npm/v/bcv-exchange-rate?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/bcv-exchange-rate?style=flat&color=10b981)
-- [**ai-sync-cli**](https://github.com/carrilloapps/ai-sync-cli) — Universal sync tool for AI coding agents and IDEs, with MCP support &nbsp; ![npm](https://img.shields.io/npm/v/ai-sync-cli?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/ai-sync-cli?style=flat&color=10b981)
-- [**web-aprs-passcode**](https://github.com/carrilloapps/web-aprs-passcode) — APRS callsign passcode gen for Ham Radio operators &nbsp; ![Stars](https://img.shields.io/github/stars/carrilloapps/web-aprs-passcode?style=flat&color=10b981) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+- [**hfo**](https://github.com/carrilloapps/hfo) — TUI & CLI for HF GGUF models on Ollama &nbsp; ![npm](https://img.shields.io/npm/v/hfo-cli?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/hfo?style=flat&color=10b981)
+- [**rux**](https://github.com/carrilloapps/rux) — Windows terminal inspector & cleaner &nbsp; ![npm](https://img.shields.io/npm/v/%40carrilloapps%2Frux?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/rux?style=flat&color=10b981)
+- [**zefer**](https://github.com/carrilloapps/zefer) — Zero-knowledge E2E browser encryption &nbsp; ![Stars](https://img.shields.io/github/stars/carrilloapps/zefer?style=flat&color=10b981) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+- [**skill-rules**](https://github.com/carrilloapps/skill-rules) — Sync AI agent skills across IDEs &nbsp; ![npm](https://img.shields.io/npm/v/skill-rules?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/skill-rules?style=flat&color=10b981)
+- [**bcv-exchange-rate**](https://github.com/carrilloapps/bcv-exchange-rate) — Node.js + MCP for BCV, TRM & PTAX rates &nbsp; ![npm](https://img.shields.io/npm/v/bcv-exchange-rate?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/bcv-exchange-rate?style=flat&color=10b981)
+- [**ai-sync-cli**](https://github.com/carrilloapps/ai-sync-cli) — Sync AI coding agents, IDEs & MCP &nbsp; ![npm](https://img.shields.io/npm/v/ai-sync-cli?style=flat&logo=npm&color=10b981&label=) ![Stars](https://img.shields.io/github/stars/carrilloapps/ai-sync-cli?style=flat&color=10b981)
+- [**web-aprs-passcode**](https://github.com/carrilloapps/web-aprs-passcode) — APRS callsign passcode generator &nbsp; ![Stars](https://img.shields.io/github/stars/carrilloapps/web-aprs-passcode?style=flat&color=10b981) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 
 ---
 
@@ -86,7 +87,12 @@ Outside of code: writing about fintech and engineering on Substack, licensed Ham
 
 ---
 
-## Writing on Substack
+## Writing & Podcast
+
+<p>
+  <a href="https://blog.carrillo.app"><img src="https://api.carrillo.app/badge/latest-post.svg" alt="Latest article on Substack" /></a>
+  <a href="https://blog.carrillo.app/podcast"><img src="https://api.carrillo.app/badge/podcast.svg" alt="Latest episode — Vía La Web Podcast" /></a>
+</p>
 
 - 🏦 [Inicialización de pagos: El nuevo reto de Bre-B en Colombia](https://blog.carrillo.app/p/inicializacion-de-pagos-el-nuevo) — _May 2026_
 - 💥 [El día que borré una base de datos sin backup](https://blog.carrillo.app/p/el-dia-que-borre-una-base-de-datos) — _May 2026_
