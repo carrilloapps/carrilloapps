@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 
 import { withEdgeCache } from "@/lib/cf-cache"
+import { openSourceProjects } from "@/lib/data/open-source"
 import {
   matchesSearch,
   parseRepositoryQuery,
@@ -21,10 +22,23 @@ interface GitHubRepo {
   html_url: string
   updated_at: string
   topics: string[]
+  private?: boolean
 }
 
-async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> {
-  const apiUrl = `https://api.github.com/users/${username}/repos?per_page=100&sort=updated`
+type GitHubFetchResult =
+  | { ok: true; repos: GitHubRepo[] }
+  | { ok: false; rateLimited: true; retryAfter: number }
+  | { ok: false; rateLimited: false; status: number }
+
+function parseRetryAfterSeconds(resetHeader: string | null): number {
+  const resetEpoch = resetHeader ? Number.parseInt(resetHeader, 10) : Number.NaN
+  if (!Number.isFinite(resetEpoch)) return 300
+  const delta = resetEpoch - Math.floor(Date.now() / 1000)
+  return Math.min(Math.max(delta, 60), 3600)
+}
+
+async function fetchGitHubRepos(username: string): Promise<GitHubFetchResult> {
+  const apiUrl = `https://api.github.com/users/${username}/repos?type=public&per_page=100&sort=updated`
   const response = await fetch(apiUrl, {
     headers: {
       Accept: "application/vnd.github.v3+json",
@@ -32,11 +46,41 @@ async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> {
     },
   })
 
-  if (!response.ok) {
-    throw new Error(`GitHub API responded with status: ${response.status}`)
+  if (
+    response.status === 429 ||
+    (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0")
+  ) {
+    return {
+      ok: false,
+      rateLimited: true,
+      retryAfter: parseRetryAfterSeconds(response.headers.get("x-ratelimit-reset")),
+    }
   }
 
-  return response.json()
+  if (!response.ok) {
+    return { ok: false, rateLimited: false, status: response.status }
+  }
+
+  const repos = (await response.json()) as GitHubRepo[]
+  return { ok: true, repos: repos.filter((repo) => !repo.private) }
+}
+
+function buildFallbackRepos(username: string): GitHubRepo[] {
+  if (username.toLowerCase() !== "carrilloapps") return []
+  return openSourceProjects
+    .filter((p) => Boolean(p.repoUrl || p.url.startsWith("https://github.com/")))
+    .map((project, index) => ({
+      id: 900000 + index,
+      name: project.name,
+      description: project.description,
+      language: project.language,
+      stargazers_count: 1,
+      forks_count: 0,
+      html_url: project.repoUrl || project.url,
+      updated_at: new Date().toISOString(),
+      topics: project.tags,
+      private: false,
+    }))
 }
 
 export const GET: APIRoute = async ({ request }) => {
@@ -46,7 +90,40 @@ export const GET: APIRoute = async ({ request }) => {
 
   return withEdgeCache(request, 3600, async () => {
     try {
-      const data = await fetchGitHubRepos(username)
+      const result = await fetchGitHubRepos(username)
+      let isFallback = false
+      let data: GitHubRepo[]
+
+      if (!result.ok) {
+        if (result.rateLimited) {
+          const fallback = buildFallbackRepos(username)
+          if (fallback.length === 0) {
+            return Response.json(
+              {
+                error: "GitHub public API rate limit reached. Please retry shortly.",
+                retryAfter: result.retryAfter,
+                repositories: [],
+                pinnedRepos: [],
+                totalCount: 0,
+                totalPages: 0,
+              },
+              {
+                status: 429,
+                headers: {
+                  "Retry-After": String(result.retryAfter),
+                  "Cache-Control": "no-store",
+                },
+              },
+            )
+          }
+          isFallback = true
+          data = fallback
+        } else {
+          return upstreamUnavailable("GitHub")
+        }
+      } else {
+        data = result.repos
+      }
 
       let filteredData = data
 
@@ -97,14 +174,21 @@ export const GET: APIRoute = async ({ request }) => {
         pinned: true,
       }))
 
-      if (pinnedOnly) return pinnedOnlyResponse(pinnedRepositories)
+      const res = pinnedOnly
+        ? pinnedOnlyResponse(pinnedRepositories)
+        : repositoriesResponse({
+            repositories,
+            pinnedRepos: pinnedRepositories,
+            totalCount,
+            totalPages,
+          })
 
-      return repositoriesResponse({
-        repositories,
-        pinnedRepos: pinnedRepositories,
-        totalCount,
-        totalPages,
-      })
+      if (isFallback) {
+        res.headers.set("Cache-Control", "public, max-age=60, s-maxage=300")
+        res.headers.set("X-Data-Source", "fallback")
+      }
+
+      return res
     } catch (error) {
       console.error("Error fetching GitHub repositories:", error)
       return upstreamUnavailable("GitHub")

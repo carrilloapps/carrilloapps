@@ -80,6 +80,10 @@ ${ossList}
 - [Full LLM Dossier (llms-full.txt)](${site}/llms-full.txt): Extended reference with full service scopes, case studies, and FAQs.
 - [XML Sitemap](${site}/sitemap.xml): Dynamic Sitemaps 0.9 URL index of all public pages on ${site}.
 - [Unified Sitemap Index](https://api.carrillo.app/sitemap.xml): Cross-subdomain Sitemap Index combining ${site} and https://blog.carrillo.app.
+- [JSON Feed 1.1](https://api.carrillo.app/feed.json): Structured JSON feed of latest articles and podcast episodes.
+- [Canonical Profile JSON](https://api.carrillo.app/profile.json): Machine-readable identity, track record, and links.
+- [OpenAPI 3.1 Schema](https://api.carrillo.app/openapi.json): Public API specification for api.carrillo.app.
+- [Security Policy (RFC 9116)](${site}/.well-known/security.txt): Responsible disclosure contact and policy.
 - [Robots Policy](${site}/robots.txt): Crawler directives (AI crawlers explicitly permitted).
 
 ## Citation Guidelines

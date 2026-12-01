@@ -3,10 +3,18 @@
   "name": "carrillo-api",
   "main": "src/index.js",
   "compatibility_date": "2026-11-09",
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     {
       "pattern": "api.carrillo.app",
       "custom_domain": true
     }
-  ]
+  ],
+  "vars": {
+    "INDEXNOW_KEY": "7c4a9e2b8f1d4036b5e2a9c7d81f3e04"
+  },
+  "triggers": {
+    "crons": ["0 */2 * * *"]
+  }
 }
