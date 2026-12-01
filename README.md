@@ -9,7 +9,7 @@
   <a href="https://blog.carrillo.app"><img src="https://img.shields.io/badge/Substack-FF6719?style=flat&logo=substack&logoColor=white" alt="Substack carrilloapps" /></a>
   <a href="https://blog.carrillo.app/podcast"><img src="https://img.shields.io/badge/Podcast-V%C3%ADa%20La%20Web-3bc9db?style=flat&logo=rss&logoColor=white" alt="Podcast Vía La Web" /></a>
   <a href="https://linkedin.com/in/carrilloapps"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn carrilloapps" /></a>
-  <a href="https://x.com/carrilloapps"><img src="https://img.shields.io/badge/X-000000?style=flat&logo=x&logoColor=white" alt="X @carrilloapps" /></a>
+  <a href="https://x.com/carrilloapps"><img src="https://img.shields.io/badge/-000000?style=flat&logo=x&logoColor=white" alt="X @carrilloapps" /></a>
   <img src="https://komarev.com/ghpvc/?username=carrilloapps&label=Profile+views&color=10b981&style=flat" alt="Profile views" />
 </p>
 
