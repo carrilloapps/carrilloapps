@@ -1,5 +1,6 @@
 Contact: mailto:m@carrillo.app
 Expires: 2027-12-01T00:00:00.000Z
+Encryption: https://carrillo.app/.well-known/pgp-key.txt
 Preferred-Languages: es, en
 Canonical: https://carrillo.app/.well-known/security.txt
 Policy: https://carrillo.app/privacidad

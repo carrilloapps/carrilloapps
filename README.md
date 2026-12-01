@@ -92,14 +92,14 @@ Outside of code: writing about fintech and engineering on Substack, licensed Ham
 <p>
   <a href="https://blog.carrillo.app"><img src="https://api.carrillo.app/badge/latest-post.svg" alt="Latest article on Substack" /></a>
   <a href="https://blog.carrillo.app/podcast"><img src="https://api.carrillo.app/badge/podcast.svg" alt="Latest episode — Vía La Web Podcast" /></a>
+  <a href="https://carrillo.app/recursos"><img src="https://api.carrillo.app/badge/npm-downloads.svg" alt="Monthly npm downloads" /></a>
 </p>
 
-- 🏦 [Inicialización de pagos: El nuevo reto de Bre-B en Colombia](https://blog.carrillo.app/p/inicializacion-de-pagos-el-nuevo) — _May 2026_
-- 💥 [El día que borré una base de datos sin backup](https://blog.carrillo.app/p/el-dia-que-borre-una-base-de-datos) — _May 2026_
-- 🤔 [¿Programador o desarrollador de software?](https://blog.carrillo.app/p/programador-o-desarrollador-de-software) — _May 2026_
-- 💸 [Recibe dinero desde Europa fácil, rápido y SIN COSTO (Guía Facebank)](https://blog.carrillo.app/p/recibe-dinero-desde-europa-facil) — _May 2026_
+<p>
+  <a href="https://blog.carrillo.app"><img src="https://api.carrillo.app/card/writing.svg" alt="Latest writing on blog.carrillo.app" /></a>
+</p>
 
-**→ [Ver todos los artículos en Substack](https://blog.carrillo.app)**
+**→ [Ver todos los artículos en Substack](https://blog.carrillo.app)** · **[Descargar vCard](https://api.carrillo.app/vcard.vcf)**
 
 ---
 

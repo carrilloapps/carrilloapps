@@ -122,6 +122,75 @@ const OPENAPI_SPEC = {
         },
       },
     },
+    "/badge/npm-downloads.svg": {
+      get: {
+        summary: "Dynamic SVG badge showing aggregated monthly npm downloads",
+        responses: {
+          200: {
+            description: "SVG badge",
+            content: { "image/svg+xml": { schema: { type: "string" } } },
+          },
+        },
+      },
+    },
+    "/card/writing.svg": {
+      get: {
+        summary: "Dynamic SVG card listing the latest 4 Substack articles and podcast episodes",
+        responses: {
+          200: {
+            description: "SVG card",
+            content: { "image/svg+xml": { schema: { type: "string" } } },
+          },
+        },
+      },
+    },
+    "/v1/posts": {
+      get: {
+        summary: "Filterable JSON feed of Substack articles and podcast episodes",
+        parameters: [
+          {
+            name: "type",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["all", "article", "podcast"], default: "all" },
+          },
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 20, default: 20 },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Filtered posts list",
+            content: { "application/json": { schema: { type: "object" } } },
+          },
+        },
+      },
+    },
+    "/v1/npm": {
+      get: {
+        summary: "Aggregated monthly npm download statistics across published packages",
+        responses: {
+          200: {
+            description: "Aggregated npm downloads JSON",
+            content: { "application/json": { schema: { type: "object" } } },
+          },
+        },
+      },
+    },
+    "/vcard.vcf": {
+      get: {
+        summary: "Standard vCard 3.0 contact card for Junior Carrillo",
+        responses: {
+          200: {
+            description: "vCard 3.0 contact file",
+            content: { "text/vcard": { schema: { type: "string" } } },
+          },
+        },
+      },
+    },
     "/openapi.json": {
       get: {
         summary: "OpenAPI 3.1.0 specification for api.carrillo.app",

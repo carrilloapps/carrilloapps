@@ -242,3 +242,72 @@ export async function handleJsonFeed(request, ctx) {
     }
   })
 }
+
+/**
+ * Filterable posts JSON endpoint: /v1/posts?type=article|podcast&limit=N
+ */
+export async function handlePostsQuery(request, ctx) {
+  const url = new URL(request.url)
+  const typeParam = (url.searchParams.get("type") || "all").toLowerCase()
+  const limitRaw = Number.parseInt(url.searchParams.get("limit") || "20", 10)
+  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 20
+
+  if (typeParam !== "all" && typeParam !== "article" && typeParam !== "podcast") {
+    return new Response(
+      JSON.stringify({ error: "Invalid type parameter. Use 'all', 'article', or 'podcast'." }),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          ...PUBLIC_CORS_HEADERS,
+          ...SECURITY_HEADERS,
+        },
+      },
+    )
+  }
+
+  return withWorkerCache(request, ctx, "posts-v1", async () => {
+    try {
+      const items = await fetchRssItems(BLOG_FEED_URL, 20)
+      const filtered = items
+        .filter((item) => {
+          if (typeParam === "podcast") return Boolean(item.audioUrl)
+          if (typeParam === "article") return !item.audioUrl
+          return true
+        })
+        .slice(0, limit)
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          url: item.url,
+          type: item.audioUrl ? "podcast" : "article",
+          datePublished: item.datePublished,
+          summary: item.summary,
+          image: item.image,
+          audioUrl: item.audioUrl,
+        }))
+
+      return new Response(
+        JSON.stringify({ type: typeParam, count: filtered.length, posts: filtered }, null, 2),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=86400",
+            ...PUBLIC_CORS_HEADERS,
+            ...SECURITY_HEADERS,
+          },
+        },
+      )
+    } catch (error) {
+      return new Response(JSON.stringify({ error: `Upstream feed unavailable: ${error.message}` }), {
+        status: 502,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          ...SECURITY_HEADERS,
+        },
+      })
+    }
+  })
+}

@@ -165,4 +165,49 @@ describe("workers/api (api.carrillo.app)", () => {
     expect(result.submitted).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  it("serves vCard, filterable /v1/posts, writing SVG card, and aggregated /v1/npm", async () => {
+    const ctx = createMockCtx()
+
+    const vcardRes = await worker.fetch(new Request("https://api.carrillo.app/vcard.vcf"), {}, ctx)
+    expect(vcardRes.status).toBe(200)
+    expect(vcardRes.headers.get("Content-Type")).toContain("text/vcard")
+    expect(await vcardRes.text()).toContain("FN:Junior Carrillo")
+
+    const sampleRss = `<rss><channel>
+      <item><title>Post A</title><link>https://blog.carrillo.app/p/a</link><pubDate>Mon, 09 Nov 2026 20:04:18 GMT</pubDate></item>
+      <item><title>Ep 1</title><link>https://blog.carrillo.app/p/ep1</link><pubDate>Tue, 10 Nov 2026 20:04:18 GMT</pubDate><enclosure url="https://cdn.example/ep1.mp3" type="audio/mpeg" /></item>
+    </channel></rss>`
+
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(sampleRss, { status: 200 }))
+      .mockResolvedValueOnce(new Response(sampleRss, { status: 200 }))
+
+    const postsRes = await worker.fetch(
+      new Request("https://api.carrillo.app/v1/posts?type=podcast&limit=5"),
+      {},
+      ctx,
+    )
+    expect(postsRes.status).toBe(200)
+    const postsJson = (await postsRes.json()) as { count: number; posts: Array<{ type: string }> }
+    expect(postsJson.count).toBe(1)
+    expect(postsJson.posts[0].type).toBe("podcast")
+
+    const cardRes = await worker.fetch(
+      new Request("https://api.carrillo.app/card/writing.svg"),
+      {},
+      ctx,
+    )
+    expect(cardRes.status).toBe(200)
+    expect(cardRes.headers.get("Content-Type")).toContain("image/svg+xml")
+    expect(await cardRes.text()).toContain("LATEST ON BLOG.CARRILLO.APP")
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response(JSON.stringify({ downloads: 250 }), { status: 200 }),
+    )
+    const npmRes = await worker.fetch(new Request("https://api.carrillo.app/v1/npm"), {}, ctx)
+    expect(npmRes.status).toBe(200)
+    const npmJson = (await npmRes.json()) as { totalDownloads: number }
+    expect(npmJson.totalDownloads).toBe(1500)
+  })
 })
